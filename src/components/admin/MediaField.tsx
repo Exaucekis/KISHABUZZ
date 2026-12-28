@@ -51,18 +51,47 @@ function extOf(file: File) {
   return ".jpg";
 }
 
-async function uploadViaBlob(file: File, folder: string, onProgress: (pct: number) => void) {
-  const { upload } = await import("@vercel/blob/client");
-  const pathname = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}${extOf(file)}`;
-  const blob = await upload(pathname, file, {
-    access: "public",
-    handleUploadUrl: "/api/admin/blob",
-    multipart: file.size > 4 * 1024 * 1024,
-    onUploadProgress: (event: { percentage?: number }) => {
-      if (typeof event.percentage === "number") onProgress(Math.round(event.percentage));
-    },
+const VIDEO_PART_BYTES = 8 * 1024 * 1024;
+
+async function videoUploadCall<T>(params: Record<string, string>, body?: BodyInit): Promise<T> {
+  const response = await fetch(`/api/admin/video-upload?${new URLSearchParams(params)}`, {
+    method: "POST",
+    body,
   });
-  return blob.url;
+  const data = (await response.json().catch(() => ({}))) as T & { message?: string };
+  if (!response.ok) throw new Error(data.message || "Échec de l’envoi.");
+  return data;
+}
+
+/** Envoie la vidéo vers R2 par morceaux de 8 Mo. */
+async function uploadVideoInParts(file: File, folder: string, onProgress: (pct: number) => void) {
+  const { key, uploadId } = await videoUploadCall<{ key: string; uploadId: string }>({
+    action: "create",
+    type: file.type,
+    name: `video${extOf(file)}`,
+    folder,
+  });
+  try {
+    const parts: { partNumber: number; etag: string }[] = [];
+    for (let offset = 0; offset < file.size; offset += VIDEO_PART_BYTES) {
+      const chunk = file.slice(offset, offset + VIDEO_PART_BYTES);
+      parts.push(
+        await videoUploadCall(
+          { action: "part", key, uploadId, part: String(parts.length + 1) },
+          chunk
+        )
+      );
+      onProgress(Math.round(((offset + chunk.size) / file.size) * 100));
+    }
+    const { url } = await videoUploadCall<{ url: string }>(
+      { action: "complete", key, uploadId },
+      JSON.stringify(parts)
+    );
+    return url;
+  } catch (error) {
+    await videoUploadCall({ action: "abort", key, uploadId }).catch(() => undefined);
+    throw error;
+  }
 }
 
 function uploadViaApi(file: File, folder: string, onProgress: (pct: number) => void) {
@@ -211,12 +240,11 @@ export function MediaField({
 
     try {
       if (isVideo) {
-        let videoUrl = "";
-        try {
-          videoUrl = await uploadViaBlob(file, folder, setProgress);
-        } catch {
-          videoUrl = await uploadViaApi(file, folder, setProgress);
-        }
+        // Hors Workers (développement local), l'envoi passe par la route classique.
+        const videoUrl =
+          process.env.NODE_ENV === "development"
+            ? await uploadViaApi(file, folder, setProgress)
+            : await uploadVideoInParts(file, folder, setProgress);
         await registerLibraryFile({
           url: videoUrl,
           kind: "VIDEO",

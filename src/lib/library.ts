@@ -14,7 +14,7 @@ export function classifyLibraryUrl(url: string): LibraryKind | null {
   if (!value) return null;
   if (parseMediaEmbed(value) || isDirectVideo(value)) return "VIDEO";
   if (isImageSrc(value)) return "IMAGE";
-  if (value.startsWith("/uploads/") || value.includes("blob.vercel-storage.com")) {
+  if (value.startsWith("/uploads/") || value.includes("/media/") || value.includes("blob.vercel-storage.com")) {
     return isDirectVideo(value) ? "VIDEO" : "IMAGE";
   }
   if (/^https?:\/\//i.test(value) && !value.startsWith("mailto:")) return "IMAGE";

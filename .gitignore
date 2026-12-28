@@ -57,3 +57,13 @@ next-env.d.ts
 # local media uploads
 /public/uploads/**
 !/public/uploads/**/.gitkeep
+
+# cloudflare / opennext
+/.open-next/
+/.wrangler/
+.dev.vars
+.dev.vars.*
+npm-install.tmp.log
+
+# Sauvegardes de la base (donnees personnelles)
+/backups/

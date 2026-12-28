@@ -210,9 +210,10 @@ export function queueArenaAlert(
   if (!force && !shouldDispatchArenaAlert(previousStatus, nextStatus)) return;
   const kind = arenaAlertKindFromStatus(nextStatus);
   if (!kind) return;
-  after(() => {
-    void dispatchArenaAlert(showId, kind, force).catch((error) => {
+  // La promesse est renvoyée : sur Workers, un envoi non attendu serait interrompu.
+  after(() =>
+    dispatchArenaAlert(showId, kind, force).catch((error) => {
       console.error("arena alert dispatch failed", error);
-    });
-  });
+    })
+  );
 }
