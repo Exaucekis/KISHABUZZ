@@ -37,13 +37,13 @@ export function NewsletterForm({
             autoComplete="email"
             placeholder="votre@email.com"
             showHint={false}
-            className="border border-line bg-ink px-4 py-3 text-paper focus-ring"
+            className="rounded-lg border border-line-strong bg-ink px-4 py-3 text-base text-paper"
           />
         </div>
         <button
           type="submit"
           disabled={pending}
-          className="shrink-0 bg-ember px-5 py-3 text-sm font-bold uppercase tracking-wide text-on-ember transition hover:bg-ember-hot disabled:opacity-60"
+          className="min-h-12 shrink-0 rounded-lg bg-ember px-5 py-3 font-bold text-on-ember transition hover:bg-ember-hot disabled:opacity-60"
         >
           {pending ? "Envoi…" : "S’inscrire"}
         </button>
@@ -60,11 +60,11 @@ export function NewsletterForm({
             inputMode="tel"
             autoComplete="tel"
             placeholder="WhatsApp (optionnel) — 0974 105 940"
-            className="w-full border border-line bg-ink px-4 py-3 text-paper focus-ring"
+            className="w-full rounded-lg border border-line-strong bg-ink px-4 py-3 text-base text-paper"
           />
         </div>
       ) : null}
-      <p className="text-xs leading-relaxed text-paper-muted">
+      <p className="text-sm leading-relaxed text-paper-muted">
         Actualités et chroniques, sans spam.{" "}
         <Link href="/politique-de-confidentialite" className="text-ember-text hover:underline">
           Politique de confidentialité
@@ -72,7 +72,7 @@ export function NewsletterForm({
         .
       </p>
       {state.message ? (
-        <p className={`text-sm ${state.ok ? "text-emerald-300" : "text-red-400"}`}>{state.message}</p>
+        <p className={`text-sm ${state.ok ? "text-ok" : "text-danger"}`}>{state.message}</p>
       ) : null}
     </form>
   );

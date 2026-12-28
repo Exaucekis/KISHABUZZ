@@ -17,9 +17,10 @@ export default async function ChroniquesPage() {
 
   return (
     <>
-      <section className="border-b border-line bg-ink-2 pt-28 pb-14">
+      <section className="page-head">
         <div className="mx-auto max-w-7xl px-4 md:px-6">
           <SectionHeading
+            as="h1"
             eyebrow="Éditorial"
             title="Chroniques"
             description="Regards, analyses et prises de parole sur la culture, le média et la société."

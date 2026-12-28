@@ -11,7 +11,7 @@ export default async function PolitiqueConfidentialitePage() {
 
   return (
     <>
-      <section className="border-b border-line bg-ink-2 pt-28 pb-12">
+      <section className="page-head">
         <div className="mx-auto max-w-3xl px-4 md:px-6">
           <h1 className="font-display text-4xl md:text-5xl">Politique de confidentialité</h1>
         </div>

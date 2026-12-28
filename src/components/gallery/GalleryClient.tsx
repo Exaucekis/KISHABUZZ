@@ -82,7 +82,7 @@ export function GalleryClient({ items }: { items: Item[] }) {
                   <VideoEmbed url={item.url} title={item.title} poster={item.thumbnail} lazy />
                   <p className="font-display text-lg">{item.title}</p>
                   {item.category ? (
-                    <p className="text-xs uppercase tracking-[0.18em] text-paper-muted">
+                    <p className="text-sm font-semibold text-paper-muted">
                       {galleryCategoryLabel(item.category)}
                     </p>
                   ) : null}
@@ -109,7 +109,7 @@ export function GalleryClient({ items }: { items: Item[] }) {
                 </div>
                 <p className="mt-2 font-display text-lg group-hover:text-ember-text">{item.title}</p>
                 {item.category ? (
-                  <p className="text-xs uppercase tracking-[0.18em] text-paper-muted">
+                  <p className="text-sm font-semibold text-paper-muted">
                     {galleryCategoryLabel(item.category)}
                   </p>
                 ) : null}

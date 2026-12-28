@@ -45,10 +45,10 @@ export default async function EventDetailPage({ params }: Props) {
 
   return (
     <article>
-      <header className="border-b border-line bg-ink-2 pt-28 pb-14">
+      <header className="page-head">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 md:grid-cols-[1.1fr_0.9fr] md:px-6">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ember-text">
+            <p className="eyebrow">
               {event.category?.name || "Événement"}
             </p>
             <h1 className="mt-3 font-display text-4xl uppercase leading-[0.95] md:text-6xl">
@@ -115,7 +115,7 @@ export default async function EventDetailPage({ params }: Props) {
           ) : null}
         </div>
 
-        <aside className="border border-line bg-ink-2 p-6">
+        <aside className="rounded-lg border border-line bg-ink-2 p-6">
           <h2 className="font-display text-2xl">Billets</h2>
           <p className="mt-2 text-sm text-paper-muted">
             {freeOnly
@@ -152,7 +152,7 @@ export default async function EventDetailPage({ params }: Props) {
                         {type.price ? formatMoney(type.price, event.currency) : "Gratuit"}
                       </p>
                     </div>
-                    <p className="mt-2 text-xs uppercase tracking-wide text-paper-muted">
+                    <p className="mt-2 text-sm font-semibold text-paper-muted">
                       {left ? `${left} place${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""}` : "Complet"}
                     </p>
                   </li>

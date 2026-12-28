@@ -36,14 +36,21 @@ export default async function AboutPage() {
     { key: "vision", content: vision, fallbackTitle: "Vision" },
   ];
 
+  const visibleSections = sections
+    .map((section) => ({
+      ...section,
+      body: section.content?.body || (section.key === "qui" ? settings.aboutLong || settings.aboutShort : ""),
+    }))
+    .filter((section) => section.body);
+
   return (
     <>
-      <section className="editorial-gradient border-b border-line pt-28 pb-16 md:pb-20">
+      <section className="page-head">
         <div className="mx-auto max-w-7xl px-4 md:px-6">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-ember-text">
+          <p className="eyebrow">
             Identité
           </p>
-          <h1 className="font-display text-4xl leading-tight md:text-6xl lg:text-7xl">
+          <h1 className="font-display page-title">
             À propos de {settings.siteTitle}
           </h1>
           <p className="mt-5 max-w-2xl font-serif text-lg text-paper-muted md:text-xl">
@@ -53,20 +60,14 @@ export default async function AboutPage() {
       </section>
 
       <div className="mx-auto max-w-7xl space-y-20 px-4 py-16 md:px-6 md:py-24">
-        {sections.map((section, i) => (
+        {visibleSections.map((section) => (
           <section
             key={section.key}
-            className={i % 2 === 1 ? "border-y border-line bg-ink-2 -mx-4 px-4 py-14 md:-mx-6 md:px-6" : ""}
           >
             <SectionHeading
-              eyebrow={section.fallbackTitle}
+              eyebrow={section.content?.title && section.content.title !== section.fallbackTitle ? section.fallbackTitle : undefined}
               title={section.content?.title || section.fallbackTitle}
-              description={
-                section.content?.body ||
-                (section.key === "qui"
-                  ? settings.aboutLong || settings.aboutShort
-                  : "Ce contenu sera publié depuis le back-office.")
-              }
+              description={section.body}
             />
           </section>
         ))}
@@ -81,7 +82,7 @@ export default async function AboutPage() {
             {domains.length ? (
               <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
                 {domains.map((d) => (
-                  <div key={d.id} className="border border-line bg-ink-2 px-5 py-6">
+                  <div key={d.id} className="rounded-lg border border-line bg-ink-2 px-5 py-6">
                     <div className="mb-3 flex items-center gap-3">
                       <DomainIcon icon={d.icon} name={d.name} />
                       <h3 className="font-display text-xl">{d.name}</h3>
@@ -100,7 +101,7 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        <section className="border border-line bg-gradient-to-br from-ink-3 to-ink p-8 md:p-12">
+        <section className="rounded-lg bg-ink-3 p-6 md:p-12">
           <SectionHeading
             eyebrow="Collaboration"
             title="Travailler avec KISHA BUZZ"

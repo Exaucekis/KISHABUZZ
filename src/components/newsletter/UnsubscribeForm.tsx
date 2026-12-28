@@ -23,7 +23,7 @@ export function UnsubscribeForm({ token }: { token: string }) {
       >
         {pending ? "Patientez…" : "Confirmer la désinscription"}
       </button>
-      {state.message ? <p className="text-sm text-red-400">{state.message}</p> : null}
+      {state.message ? <p className="text-sm text-danger">{state.message}</p> : null}
     </form>
   );
 }

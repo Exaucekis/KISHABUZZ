@@ -30,9 +30,10 @@ export default async function RecherchePage({ searchParams }: Props) {
 
   return (
     <>
-      <section className="border-b border-line bg-ink-2 pt-28 pb-14">
+      <section className="page-head">
         <div className="mx-auto max-w-3xl px-4 md:px-6">
           <SectionHeading
+            as="h1"
             eyebrow="Explorer"
             title="Recherche"
             description="Cherchez parmi les chroniques, publications, émissions, invités, albums et projets."
@@ -44,7 +45,7 @@ export default async function RecherchePage({ searchParams }: Props) {
               defaultValue={query}
               placeholder="Mot-clé…"
               minLength={2}
-              className="w-full border border-line bg-ink-2 px-4 py-3 text-paper focus-ring"
+              className="w-full rounded-lg border border-line-strong bg-ink px-4 py-3 text-base text-paper"
               aria-label="Rechercher"
             />
             <button

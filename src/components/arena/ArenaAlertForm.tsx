@@ -66,7 +66,7 @@ export function ArenaAlertForm({ source = "arena" }: { source?: string }) {
           <button
             type="submit"
             disabled={pending}
-            className="group flex w-full items-center justify-center gap-2 rounded-xl border border-amber-400/40 bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 px-5 py-3.5 text-xs font-black uppercase tracking-wider text-black shadow-lg shadow-amber-500/25 transition-all hover:scale-[1.02] hover:shadow-amber-500/40 disabled:opacity-50"
+            className="group flex w-full items-center justify-center gap-2 min-h-12 rounded-lg bg-amber-500 px-5 py-3.5 text-xs font-black uppercase tracking-wider text-black transition-all hover:scale-[1.02] disabled:opacity-50"
           >
             <Send className="h-4 w-4 fill-black text-black transition-transform group-hover:translate-x-0.5" />
             <span>{pending ? "Envoi…" : "M’alerter"}</span>
@@ -93,7 +93,7 @@ export function ArenaAlertForm({ source = "arena" }: { source?: string }) {
         <div
           className={`mt-3 rounded-xl p-3 text-xs font-semibold ${
             state.ok
-              ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+              ? "border border-emerald-500/30 bg-emerald-500/10 text-ok"
               : "border border-red-500/30 bg-red-500/10 text-red-300"
           }`}
         >

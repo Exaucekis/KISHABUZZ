@@ -55,7 +55,7 @@ export function EmailInput({ className, showHint = true, onBlur, onInput, ...pro
           e.currentTarget.setCustomValidity(EMAIL_HINT);
         }}
       />
-      {showHint && hint ? <p className="mt-1 text-sm text-red-400">{hint}</p> : null}
+      {showHint && hint ? <p className="mt-1 text-sm text-danger">{hint}</p> : null}
     </>
   );
 }

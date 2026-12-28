@@ -20,12 +20,11 @@ export default async function OrganizerHomePage() {
 
   return (
     <section className="mx-auto max-w-5xl px-4 py-28 md:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ember-text">Billetterie</p>
+      <p className="eyebrow">Billetterie</p>
       <h1 className="mt-3 font-display text-4xl uppercase">Espace organisateur</h1>
       <p className="mt-4 max-w-2xl text-paper-muted">
         Ventes, chiffre d’affaires des commandes payées, remplissage et contrôles d’entrée.
       </p>
-      <span className="section-line mt-6" aria-hidden />
 
       {!events.length ? (
         <div className="mt-10">

@@ -51,7 +51,7 @@ export default async function ArenaArchivesPage({ searchParams }: Props) {
 
       <section className="ac-page">
         {/* Barre de filtres stylée */}
-        <div className="mb-8 rounded-2xl border border-amber-500/20 bg-gradient-to-r from-[#121622] via-[#0d1017] to-[#07090e] p-5 backdrop-blur-xl sm:p-6">
+        <div className="mb-8 rounded-lg bg-[#17120b] p-5 backdrop-blur-xl sm:p-6">
           <div className="grid gap-5 md:grid-cols-2">
             {/* Filtre Année */}
             <div>
@@ -65,7 +65,7 @@ export default async function ArenaArchivesPage({ searchParams }: Props) {
                   className={cn(
                     "rounded-xl px-4 py-2 text-xs font-bold transition-all duration-300 sm:text-sm",
                     !year && !seasonId
-                      ? "bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-md shadow-amber-500/20 font-extrabold scale-102"
+                      ? "bg-amber-500 text-black font-extrabold scale-102"
                       : "border border-white/10 bg-black/40 text-white/70 hover:border-amber-400/40 hover:text-white"
                   )}
                 >
@@ -78,7 +78,7 @@ export default async function ArenaArchivesPage({ searchParams }: Props) {
                     className={cn(
                       "rounded-xl px-4 py-2 text-xs font-bold transition-all duration-300 sm:text-sm",
                       year === y
-                        ? "bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-md shadow-amber-500/20 font-extrabold scale-102"
+                        ? "bg-amber-500 text-black font-extrabold scale-102"
                         : "border border-white/10 bg-black/40 text-white/70 hover:border-amber-400/40 hover:text-white"
                     )}
                   >
@@ -103,7 +103,7 @@ export default async function ArenaArchivesPage({ searchParams }: Props) {
                       className={cn(
                         "rounded-xl px-4 py-2 text-xs font-bold transition-all duration-300 sm:text-sm",
                         seasonId === s.id
-                          ? "bg-gradient-to-r from-amber-400 to-amber-500 text-black shadow-md shadow-amber-500/20 font-extrabold scale-102"
+                          ? "bg-amber-500 text-black font-extrabold scale-102"
                           : "border border-white/10 bg-black/40 text-white/70 hover:border-amber-400/40 hover:text-white"
                       )}
                     >
@@ -324,7 +324,7 @@ export default async function ArenaArchivesPage({ searchParams }: Props) {
                 {visuals.map((item) => (
                   <figure
                     key={item.id}
-                    className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#121624] transition-all duration-300 hover:-translate-y-1 hover:border-amber-400/50 hover:shadow-lg"
+                    className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#121624] transition-all duration-300 hover:-translate-y-1 hover:border-amber-400/50"
                   >
                     <div className="aspect-[3/4] w-full overflow-hidden bg-black/60">
                       {/* eslint-disable-next-line @next/next/no-img-element */}

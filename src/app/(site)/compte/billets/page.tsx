@@ -36,9 +36,8 @@ export default async function CompteBilletsPage() {
 
   return (
     <section className="mx-auto max-w-3xl px-4 py-28 md:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ember-text">Espace membre</p>
+      <p className="eyebrow">Espace membre</p>
       <h1 className="mt-3 font-display text-4xl uppercase">Mes billets</h1>
-      <span className="section-line mt-4" aria-hidden />
 
       {pending.length ? (
         <div className="mt-8 space-y-3">
@@ -61,14 +60,14 @@ export default async function CompteBilletsPage() {
       {tickets.length ? (
         <ul className="mt-10 space-y-3">
           {tickets.map((ticket) => (
-            <li key={ticket.id} className="border border-line bg-ink-2 px-4 py-4">
+            <li key={ticket.id} className="rounded-lg border border-line bg-ink-2 px-4 py-4">
               <p className="text-xs uppercase tracking-wide text-ember-text">{ticket.ticketType.name}</p>
               <p className="mt-1 font-display text-2xl uppercase">{ticket.event.title}</p>
               <p className="mt-1 text-sm text-paper-muted">
                 {formatDate(ticket.event.startsAt, "EEEE d MMMM yyyy · HH:mm")}
               </p>
               <p className="mt-3 font-mono text-sm text-ember-text">{ticket.publicCode}</p>
-              <p className="mt-1 text-xs uppercase tracking-wide text-paper-muted">
+              <p className="mt-1 text-sm font-semibold text-paper-muted">
                 {ticketStatusLabel(ticket.status)}
                 {ticket.order.status === "REFUNDED" ? " · Commande remboursée" : ""}
               </p>

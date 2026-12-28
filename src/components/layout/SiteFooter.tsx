@@ -1,11 +1,8 @@
 import Link from "next/link";
-import { Mail, Phone } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
 import { getSettings } from "@/lib/data";
-import { SITE_NAV_WITH_ARENA } from "@/lib/site-structure";
-
-const nav = SITE_NAV_WITH_ARENA;
+import { SITE_NAV_MOBILE } from "@/lib/site-structure";
 
 export async function SiteFooter() {
   const settings = await getSettings();
@@ -18,87 +15,86 @@ export async function SiteFooter() {
   ].filter((s) => s.href);
 
   return (
-    <footer className="border-t border-line/60 bg-[#06080d] text-paper-muted">
-      <div className="mx-auto max-w-5xl px-4 py-8 text-center sm:px-6 sm:py-10">
-        {/* Logo & Description centrés */}
-        <div className="flex flex-col items-center justify-center">
-          <BrandLogo size="md" />
-          <p className="mt-2.5 max-w-xl text-xs sm:text-sm text-paper-muted leading-relaxed">
-            {settings.aboutShort || settings.tagline || "La révolution culturelle et marketing."}
-          </p>
-        </div>
-
-        {/* Navigation principale horizontale centrée */}
-        <nav className="my-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-y border-line/40 py-3 text-xs sm:text-sm font-semibold" aria-label="Navigation secondaire">
-          {nav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="transition hover:text-paper hover:underline underline-offset-4"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        {/* Section Newsletter Compacte & Centrée */}
-        <div className="mx-auto max-w-md">
-          <p className="mb-2 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-paper/80">
-            Newsletter KISHA BUZZ
-          </p>
-          <NewsletterForm source="footer" compact allowWhatsApp />
-        </div>
-
-        {/* Coordonnées & Réseaux sociaux centrés */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-6 text-xs text-paper-muted">
-          {settings.phone ? (
-            <div className="flex items-center gap-1.5 font-medium text-paper">
-              <Phone className="h-3.5 w-3.5 text-ember-text" />
-              <span>{settings.phone}</span>
-            </div>
-          ) : null}
-
-          {settings.email ? (
-            <a
-              href={`mailto:${settings.email}`}
-              className="flex items-center gap-1.5 hover:text-paper hover:underline"
-            >
-              <Mail className="h-3.5 w-3.5 text-ember-text" />
-              <span>{settings.email}</span>
-            </a>
-          ) : null}
-
-          {socials.length > 0 ? (
-            <div className="flex items-center gap-3">
-              <span className="text-white/40">·</span>
-              {socials.map((s) => (
+    <footer className="border-t border-line bg-ink-2 text-paper-muted">
+      <div className="mx-auto max-w-7xl px-4 pb-8 pt-14 md:px-6 md:pt-20">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.4fr]">
+          <div>
+            <BrandLogo size="lg" />
+            <p className="mt-5 max-w-sm leading-relaxed">
+              {settings.aboutShort || settings.tagline || "La révolution culturelle et marketing."}
+            </p>
+            <div className="mt-6 grid justify-items-start">
+              {settings.phone ? (
                 <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-ember-text hover:underline"
+                  href={`tel:${settings.phone.replace(/\s/g, "")}`}
+                  className="inline-flex min-h-11 items-center text-lg font-bold text-paper hover:text-ember-text"
                 >
-                  {s.label}
+                  {settings.phone}
                 </a>
-              ))}
+              ) : null}
+              {settings.email ? (
+                <a
+                  href={`mailto:${settings.email}`}
+                  className="inline-flex min-h-11 items-center text-paper hover:text-ember-text"
+                >
+                  {settings.email}
+                </a>
+              ) : null}
             </div>
-          ) : null}
+          </div>
+
+          <nav aria-label="Navigation secondaire">
+            <p className="font-bold text-paper">Explorer</p>
+            <ul className="mt-3 grid grid-cols-2 gap-x-6">
+              {SITE_NAV_MOBILE.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="inline-flex min-h-11 items-center transition hover:text-paper"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="md:col-span-2 lg:col-span-1">
+            <p className="font-bold text-paper">Newsletter KISHA BUZZ</p>
+            <div className="mt-4">
+              <NewsletterForm source="footer" compact allowWhatsApp />
+            </div>
+            {socials.length ? (
+              <ul className="mt-6 flex flex-wrap gap-x-5">
+                {socials.map((s) => (
+                  <li key={s.label}>
+                    <a
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center font-semibold text-paper hover:text-ember-text"
+                    >
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
         </div>
 
-        {/* Bas de footer : Copyright & Liens légaux centrés */}
-        <div className="mt-8 border-t border-line/30 pt-4 flex flex-col items-center justify-center gap-2 text-[0.72rem] text-paper-muted sm:flex-row sm:gap-6">
+        <div className="mt-12 flex flex-col gap-3 border-t border-line pt-6 text-sm md:flex-row md:items-center md:justify-between">
           <p>
             © {new Date().getFullYear()} {settings.siteTitle}. Tous droits réservés.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Link href="/politique-de-confidentialite" className="hover:text-paper hover:underline">
+          <div className="flex flex-wrap gap-x-6">
+            <Link href="/politique-de-confidentialite" className="inline-flex min-h-11 items-center hover:text-paper">
               Politique de confidentialité
             </Link>
-            <Link href="/mentions-legales" className="hover:text-paper hover:underline">
+            <Link href="/mentions-legales" className="inline-flex min-h-11 items-center hover:text-paper">
               Mentions légales
             </Link>
-            <Link href="/conditions-d-utilisation" className="hover:text-paper hover:underline">
+            <Link href="/conditions-d-utilisation" className="inline-flex min-h-11 items-center hover:text-paper">
               Conditions d&apos;utilisation
             </Link>
           </div>

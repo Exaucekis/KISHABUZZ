@@ -37,12 +37,11 @@ export default async function ScanPage({ searchParams }: Props) {
 
   return (
     <section className="mx-auto max-w-lg px-4 py-28 md:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ember-text">Entrée</p>
+      <p className="eyebrow">Entrée</p>
       <h1 className="mt-3 font-display text-4xl uppercase">Scan des billets</h1>
       <p className="mt-4 text-sm text-paper-muted">
         Choisissez l’événement, puis scannez. Le serveur décide : un QR copié ou déjà utilisé est refusé.
       </p>
-      <span className="section-line mt-6" aria-hidden />
 
       {!events.length ? (
         <div className="mt-10">

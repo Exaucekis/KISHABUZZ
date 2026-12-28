@@ -27,7 +27,7 @@ export default async function OrganizerEventPage({ params }: Props) {
 
   return (
     <section className="mx-auto max-w-5xl px-4 py-28 md:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ember-text">
+      <p className="eyebrow">
         {event.category?.name || "Événement"} · {eventStatusLabel(event.status)}
       </p>
       <h1 className="mt-3 font-display text-4xl uppercase">{event.title}</h1>
@@ -46,7 +46,6 @@ export default async function OrganizerEventPage({ params }: Props) {
           Scanner l’entrée
         </Link>
       </div>
-      <span className="section-line mt-6" aria-hidden />
 
       <div className="mt-8">
         <OrganizerKpis
@@ -70,7 +69,7 @@ export default async function OrganizerEventPage({ params }: Props) {
       <h2 className="mt-12 font-display text-2xl">Tarifs</h2>
       <ul className="mt-4 space-y-4">
         {stats.types.map((type) => (
-          <li key={type.id} className="border border-line bg-ink-2 p-4">
+          <li key={type.id} className="rounded-lg border border-line bg-ink-2 p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-semibold">{type.name}</p>
               <p className="text-sm text-paper-muted">
@@ -80,7 +79,7 @@ export default async function OrganizerEventPage({ params }: Props) {
             <div className="mt-3 h-2 bg-ink-3">
               <div className="h-2 bg-ember" style={{ width: `${type.share}%` }} />
             </div>
-            <p className="mt-2 text-xs uppercase tracking-wide text-paper-muted">
+            <p className="mt-2 text-sm font-semibold text-paper-muted">
               {type.remaining} restant{type.remaining > 1 ? "s" : ""} · {type.share} % des ventes
             </p>
           </li>
@@ -91,7 +90,7 @@ export default async function OrganizerEventPage({ params }: Props) {
       <h2 className="mt-12 font-display text-2xl">Participants</h2>
       <div className="mt-4 overflow-x-auto border border-line">
         <table className="w-full min-w-[40rem] text-left text-sm">
-          <thead className="bg-ink-2 text-xs uppercase tracking-wide text-paper-muted">
+          <thead className="bg-ink-2 text-sm font-semibold text-paper-muted">
             <tr>
               <th className="px-3 py-3">Titulaire</th>
               <th className="px-3 py-3">Tarif</th>
@@ -122,7 +121,7 @@ export default async function OrganizerEventPage({ params }: Props) {
       <h2 className="mt-12 font-display text-2xl">Paiements</h2>
       <div className="mt-4 overflow-x-auto border border-line">
         <table className="w-full min-w-[40rem] text-left text-sm">
-          <thead className="bg-ink-2 text-xs uppercase tracking-wide text-paper-muted">
+          <thead className="bg-ink-2 text-sm font-semibold text-paper-muted">
             <tr>
               <th className="px-3 py-3">Commande</th>
               <th className="px-3 py-3">Acheteur</th>
@@ -164,7 +163,7 @@ export default async function OrganizerEventPage({ params }: Props) {
           <h2 className="mt-12 font-display text-2xl">Remboursés</h2>
           <ul className="mt-4 space-y-2">
             {refundedOrders.map((order) => (
-              <li key={order.id} className="border border-line bg-ink-2 px-4 py-3 text-sm">
+              <li key={order.id} className="rounded-lg border border-line bg-ink-2 px-4 py-3 text-sm">
                 <span className="font-mono text-xs">{order.orderNumber}</span>
                 {" · "}
                 {order.buyerName}

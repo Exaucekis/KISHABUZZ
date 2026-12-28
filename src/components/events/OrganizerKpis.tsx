@@ -34,8 +34,8 @@ export function OrganizerKpis({
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {items.map((item) => (
-        <div key={item.label} className="border border-line bg-ink-2 px-4 py-4">
-          <p className="text-xs uppercase tracking-wide text-paper-muted">{item.label}</p>
+        <div key={item.label} className="rounded-lg border border-line bg-ink-2 px-4 py-4">
+          <p className="text-sm font-semibold text-paper-muted">{item.label}</p>
           <p className="mt-2 font-display text-2xl tabular-nums">{item.value}</p>
         </div>
       ))}

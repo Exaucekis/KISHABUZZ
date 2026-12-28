@@ -6,7 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
 } from "react";
 
 type Theme = "dark" | "light";
@@ -25,24 +25,45 @@ function applyTheme(theme: Theme) {
   document.documentElement.classList.toggle("light", theme === "light");
 }
 
+const STORAGE_KEY = "kb-theme";
+const listeners = new Set<() => void>();
+/** Choix fait pendant la visite : suffit même si le navigateur bloque localStorage. */
+let chosen: Theme | null = null;
+
 function readTheme(): Theme {
-  if (typeof window === "undefined") return "dark";
-  const stored = window.localStorage.getItem("kb-theme");
-  if (stored === "light" || stored === "dark") return stored;
-  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  if (chosen) return chosen;
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
+}
+
+/** Le serveur rend toujours le thème sombre ; le choix du visiteur s'applique après l'hydratation. */
+const serverTheme = (): Theme => "dark";
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(readTheme);
+  const theme = useSyncExternalStore(subscribe, readTheme, serverTheme);
 
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
 
   const setTheme = useCallback((next: Theme) => {
-    setThemeState(next);
-    applyTheme(next);
-    window.localStorage.setItem("kb-theme", next);
+    chosen = next;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // Stockage indisponible : le thème reste valable pour cette visite.
+    }
+    listeners.forEach((listener) => listener());
   }, []);
 
   const toggleTheme = useCallback(() => {
