@@ -86,7 +86,7 @@ export function ScanGate({ events, initialEventId }: { events: EventOption[]; in
         <select
           value={eventId}
           onChange={(event) => setEventId(event.target.value)}
-          className="mt-2 w-full border border-line bg-ink-2 px-4 py-3 text-paper focus-ring"
+          className="mt-2 w-full rounded-lg border border-line-strong bg-ink px-4 py-3 text-base text-paper"
         >
           {events.map((event) => (
             <option key={event.id} value={event.id}>

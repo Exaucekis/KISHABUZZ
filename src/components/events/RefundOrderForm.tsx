@@ -72,7 +72,7 @@ export function RefundOrderForm({
         }}
       />
       {state.message ? (
-        <p className={`mt-2 text-xs ${state.ok ? "text-emerald-300" : "text-red-300"}`}>{state.message}</p>
+        <p className={`mt-2 text-xs ${state.ok ? "text-ok" : "text-red-300"}`}>{state.message}</p>
       ) : null}
     </div>
   );

@@ -65,7 +65,7 @@ export default async function EventCheckoutPage({ params }: Props) {
 
   return (
     <section className="mx-auto max-w-3xl px-4 py-28 md:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ember-text">Billetterie</p>
+      <p className="eyebrow">Billetterie</p>
       <h1 className="mt-3 font-display text-4xl uppercase">{event.title}</h1>
       <p className="mt-4 text-paper-muted">
         {formatSessionsSummary(schedule, event.startsAt, event.endsAt)}
@@ -75,7 +75,6 @@ export default async function EventCheckoutPage({ params }: Props) {
         Mélangez les catégories (2 VVIP, 2 VIP, 1 Standard…). Réservation {RESERVATION_MINUTES}{" "}
         minutes, un seul paiement.
       </p>
-      <span className="section-line mt-6" aria-hidden />
 
       {!onSale || !types.length ? (
         <div className="mt-10">

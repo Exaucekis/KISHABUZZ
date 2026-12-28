@@ -53,10 +53,10 @@ export function ContactForm() {
             name="email"
             required
             autoComplete="email"
-            className="w-full border border-line bg-ink-2 px-4 py-3 text-paper focus-ring"
+            className="w-full rounded-lg border border-line-strong bg-ink px-4 py-3 text-base text-paper"
           />
           {state.fieldErrors?.email?.[0] ? (
-            <p className="mt-1 text-sm text-red-400">{state.fieldErrors.email[0]}</p>
+            <p className="mt-1 text-sm text-danger">{state.fieldErrors.email[0]}</p>
           ) : null}
         </div>
       </div>
@@ -76,7 +76,7 @@ export function ContactForm() {
           id="collaborationType"
           name="collaborationType"
           defaultValue="OTHER"
-          className="w-full border border-line bg-ink-2 px-4 py-3 text-paper focus-ring"
+          className="w-full rounded-lg border border-line-strong bg-ink px-4 py-3 text-base text-paper"
         >
           {TYPES.map((t) => (
             <option key={t} value={t}>
@@ -85,7 +85,7 @@ export function ContactForm() {
           ))}
         </select>
         {state.fieldErrors?.collaborationType?.[0] ? (
-          <p className="mt-1 text-sm text-red-400">{state.fieldErrors.collaborationType[0]}</p>
+          <p className="mt-1 text-sm text-danger">{state.fieldErrors.collaborationType[0]}</p>
         ) : null}
       </div>
 
@@ -98,10 +98,10 @@ export function ContactForm() {
           name="message"
           required
           rows={6}
-          className="w-full border border-line bg-ink-2 px-4 py-3 text-paper focus-ring"
+          className="w-full rounded-lg border border-line-strong bg-ink px-4 py-3 text-base text-paper"
         />
         {state.fieldErrors?.message?.[0] ? (
-          <p className="mt-1 text-sm text-red-400">{state.fieldErrors.message[0]}</p>
+          <p className="mt-1 text-sm text-danger">{state.fieldErrors.message[0]}</p>
         ) : null}
       </div>
 
@@ -117,7 +117,7 @@ export function ContactForm() {
         <p
           className={
             state.ok
-              ? "border border-line bg-ink-2 px-4 py-3 text-sm text-paper"
+              ? "rounded-lg border border-line bg-ink-2 px-4 py-3 text-sm text-paper"
               : "border border-red-500/40 bg-ink-2 px-4 py-3 text-sm text-red-300"
           }
           role="status"
@@ -153,9 +153,9 @@ function Field({
         name={name}
         type={type}
         required={required}
-        className="w-full border border-line bg-ink-2 px-4 py-3 text-paper focus-ring"
+        className="w-full rounded-lg border border-line-strong bg-ink px-4 py-3 text-base text-paper"
       />
-      {error ? <p className="mt-1 text-sm text-red-400">{error}</p> : null}
+      {error ? <p className="mt-1 text-sm text-danger">{error}</p> : null}
     </div>
   );
 }

@@ -58,7 +58,7 @@ export default async function MentionsLegalesPage() {
 function LegalShell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <>
-      <section className="border-b border-line bg-ink-2 pt-28 pb-12">
+      <section className="page-head">
         <div className="mx-auto max-w-3xl px-4 md:px-6">
           <h1 className="font-display text-4xl md:text-5xl">{title}</h1>
         </div>

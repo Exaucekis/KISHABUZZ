@@ -32,7 +32,7 @@ export default async function PublicTicketPage({ params, searchParams }: Props) 
 
   return (
     <section className="mx-auto max-w-lg px-4 py-28 md:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ember-text">
+      <p className="eyebrow">
         {ticketStatusLabel(ticket.status)}
         {signed ? " · QR authentifié" : ""}
       </p>

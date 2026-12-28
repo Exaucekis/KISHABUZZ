@@ -106,16 +106,16 @@ export function UserAccountMenu({ user, variant = "desktop", onNavigate }: Props
     <div className="relative overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-[#1a1f2c] via-[#121622] to-[#0a0d14] p-3.5 shadow-xl">
       {/* Halo lumineux de fond */}
       <div
-        className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full bg-amber-500/10 blur-2xl"
+        className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full bg-lime-500/10 blur-2xl"
         aria-hidden="true"
       />
       <div className="relative z-10 flex items-center gap-3">
         <div className="relative">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 via-amber-600 to-amber-800 text-sm font-black text-black shadow-lg shadow-amber-500/20 ring-2 ring-amber-400/40">
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-lime-400 via-lime-600 to-lime-800 text-sm font-black text-black shadow-lg shadow-lime-500/20 ring-2 ring-lime-400/40">
             {initials}
           </div>
           {isSuperAdmin ? (
-            <div className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-400 text-black shadow">
+            <div className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-lime-400 text-black shadow">
               <Crown className="h-2.5 w-2.5" />
             </div>
           ) : isAdmin ? (
@@ -135,7 +135,7 @@ export function UserAccountMenu({ user, variant = "desktop", onNavigate }: Props
               className={cn(
                 "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.65rem] font-extrabold uppercase tracking-wider",
                 isSuperAdmin
-                  ? "bg-amber-400/20 text-amber-300 border border-amber-400/30"
+                  ? "bg-lime-400/20 text-lime-300 border border-lime-400/30"
                   : isAdmin
                     ? "bg-blue-500/20 text-blue-300 border border-blue-500/30"
                     : "bg-white/10 text-gray-300 border border-white/10"
@@ -167,17 +167,17 @@ export function UserAccountMenu({ user, variant = "desktop", onNavigate }: Props
             onClick={close}
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/70 transition-colors group-hover:border-amber-400/40 group-hover:bg-amber-400/10 group-hover:text-amber-300">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/70 transition-colors group-hover:border-lime-400/40 group-hover:bg-lime-400/10 group-hover:text-lime-300">
                 <User className="h-4 w-4" />
               </div>
               <div className="text-left">
-                <p className="font-semibold text-white group-hover:text-amber-300 transition-colors">
+                <p className="font-semibold text-white group-hover:text-lime-300 transition-colors">
                   Mon compte
                 </p>
                 <p className="text-[0.72rem] text-white/50">Profil et mot de passe</p>
               </div>
             </div>
-            <ChevronRight className="h-4 w-4 text-white/30 transition-transform group-hover:translate-x-0.5 group-hover:text-amber-300" />
+            <ChevronRight className="h-4 w-4 text-white/30 transition-transform group-hover:translate-x-0.5 group-hover:text-lime-300" />
           </Link>
 
           <Link
@@ -187,17 +187,17 @@ export function UserAccountMenu({ user, variant = "desktop", onNavigate }: Props
             onClick={close}
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/70 transition-colors group-hover:border-amber-400/40 group-hover:bg-amber-400/10 group-hover:text-amber-300">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/70 transition-colors group-hover:border-lime-400/40 group-hover:bg-lime-400/10 group-hover:text-lime-300">
                 <Ticket className="h-4 w-4" />
               </div>
               <div className="text-left">
-                <p className="font-semibold text-white group-hover:text-amber-300 transition-colors">
+                <p className="font-semibold text-white group-hover:text-lime-300 transition-colors">
                   Mes billets
                 </p>
                 <p className="text-[0.72rem] text-white/50">Événements et QR code</p>
               </div>
             </div>
-            <ChevronRight className="h-4 w-4 text-white/30 transition-transform group-hover:translate-x-0.5 group-hover:text-amber-300" />
+            <ChevronRight className="h-4 w-4 text-white/30 transition-transform group-hover:translate-x-0.5 group-hover:text-lime-300" />
           </Link>
         </div>
       </div>
@@ -205,7 +205,7 @@ export function UserAccountMenu({ user, variant = "desktop", onNavigate }: Props
       {/* Groupe : Outils & Administration */}
       {showDashboard ? (
         <div>
-          <p className="px-2 pb-1 text-[0.65rem] font-bold uppercase tracking-widest text-amber-400/60">
+          <p className="px-2 pb-1 text-[0.65rem] font-bold uppercase tracking-widest text-lime-400/60">
             Gestion & Administration
           </p>
           <div className="space-y-1">
@@ -216,17 +216,17 @@ export function UserAccountMenu({ user, variant = "desktop", onNavigate }: Props
               onClick={close}
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/70 transition-colors group-hover:border-amber-400/40 group-hover:bg-amber-400/10 group-hover:text-amber-300">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/70 transition-colors group-hover:border-lime-400/40 group-hover:bg-lime-400/10 group-hover:text-lime-300">
                   <BarChart3 className="h-4 w-4" />
                 </div>
                 <div className="text-left">
-                  <p className="font-semibold text-white group-hover:text-amber-300 transition-colors">
+                  <p className="font-semibold text-white group-hover:text-lime-300 transition-colors">
                     Espace organisateur
                   </p>
                   <p className="text-[0.72rem] text-white/50">Ventes et billetterie</p>
                 </div>
               </div>
-              <ChevronRight className="h-4 w-4 text-white/30 transition-transform group-hover:translate-x-0.5 group-hover:text-amber-300" />
+              <ChevronRight className="h-4 w-4 text-white/30 transition-transform group-hover:translate-x-0.5 group-hover:text-lime-300" />
             </Link>
 
             <Link
@@ -236,35 +236,35 @@ export function UserAccountMenu({ user, variant = "desktop", onNavigate }: Props
               onClick={close}
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/70 transition-colors group-hover:border-amber-400/40 group-hover:bg-amber-400/10 group-hover:text-amber-300">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/70 transition-colors group-hover:border-lime-400/40 group-hover:bg-lime-400/10 group-hover:text-lime-300">
                   <ScanLine className="h-4 w-4" />
                 </div>
                 <div className="text-left">
-                  <p className="font-semibold text-white group-hover:text-amber-300 transition-colors">
+                  <p className="font-semibold text-white group-hover:text-lime-300 transition-colors">
                     Contrôle d’entrée
                   </p>
                   <p className="text-[0.72rem] text-white/50">Scanner les billets</p>
                 </div>
               </div>
-              <ChevronRight className="h-4 w-4 text-white/30 transition-transform group-hover:translate-x-0.5 group-hover:text-amber-300" />
+              <ChevronRight className="h-4 w-4 text-white/30 transition-transform group-hover:translate-x-0.5 group-hover:text-lime-300" />
             </Link>
 
             <Link
               href="/admin"
               role="menuitem"
-              className="group flex items-center justify-between rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-2.5 text-sm transition-all hover:border-amber-500/40 hover:bg-amber-500/[0.1]"
+              className="group flex items-center justify-between rounded-xl border border-lime-500/20 bg-lime-500/[0.04] p-2.5 text-sm transition-all hover:border-lime-500/40 hover:bg-lime-500/[0.1]"
               onClick={close}
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-400/30 bg-amber-400/15 text-amber-300">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-lime-400/30 bg-lime-400/15 text-lime-300">
                   <LayoutDashboard className="h-4 w-4" />
                 </div>
                 <div className="text-left">
-                  <p className="font-semibold text-amber-300">Tableau de bord CMS</p>
-                  <p className="text-[0.72rem] text-amber-200/60">Gestion générale & contenus</p>
+                  <p className="font-semibold text-lime-300">Tableau de bord CMS</p>
+                  <p className="text-[0.72rem] text-lime-200/60">Gestion générale & contenus</p>
                 </div>
               </div>
-              <ChevronRight className="h-4 w-4 text-amber-300 transition-transform group-hover:translate-x-0.5" />
+              <ChevronRight className="h-4 w-4 text-lime-300 transition-transform group-hover:translate-x-0.5" />
             </Link>
 
             {showUsers ? (
@@ -275,17 +275,17 @@ export function UserAccountMenu({ user, variant = "desktop", onNavigate }: Props
                 onClick={close}
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/70 transition-colors group-hover:border-amber-400/40 group-hover:bg-amber-400/10 group-hover:text-amber-300">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white/70 transition-colors group-hover:border-lime-400/40 group-hover:bg-lime-400/10 group-hover:text-lime-300">
                     <Users className="h-4 w-4" />
                   </div>
                   <div className="text-left">
-                    <p className="font-semibold text-white group-hover:text-amber-300 transition-colors">
+                    <p className="font-semibold text-white group-hover:text-lime-300 transition-colors">
                       Utilisateurs & rôles
                     </p>
                     <p className="text-[0.72rem] text-white/50">Comptes et autorisations</p>
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-white/30 transition-transform group-hover:translate-x-0.5 group-hover:text-amber-300" />
+                <ChevronRight className="h-4 w-4 text-white/30 transition-transform group-hover:translate-x-0.5 group-hover:text-lime-300" />
               </Link>
             ) : null}
           </div>
@@ -305,7 +305,7 @@ export function UserAccountMenu({ user, variant = "desktop", onNavigate }: Props
           }}
         >
           <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-red-500/30 bg-red-500/15 text-red-400 transition-colors group-hover:bg-red-500/25 group-hover:text-red-300">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-red-500/30 bg-red-500/15 text-danger transition-colors group-hover:bg-red-500/25 group-hover:text-red-300">
               <LogOut className="h-4 w-4" />
             </div>
             <div className="text-left">
@@ -313,7 +313,7 @@ export function UserAccountMenu({ user, variant = "desktop", onNavigate }: Props
               <p className="text-[0.72rem] text-red-300/60">Fermer la session en toute sécurité</p>
             </div>
           </div>
-          <ChevronRight className="h-4 w-4 text-red-400/40 transition-transform group-hover:translate-x-0.5 group-hover:text-red-300" />
+          <ChevronRight className="h-4 w-4 text-danger/40 transition-transform group-hover:translate-x-0.5 group-hover:text-red-300" />
         </button>
       </div>
     </div>
@@ -342,7 +342,7 @@ export function UserAccountMenu({ user, variant = "desktop", onNavigate }: Props
   // ─── Vue Mobile (Dans le tiroir de navigation) ───
   if (variant === "mobile") {
     return (
-      <div className="user-menu-mobile rounded-2xl border border-white/10 bg-black/40 p-3 shadow-inner">
+      <div className="user-menu-mobile rounded-2xl border border-white/10 bg-[#111111] p-3 shadow-inner">
         {profileCard}
         {menuItems}
         {confirm}
@@ -374,8 +374,8 @@ export function UserAccountMenu({ user, variant = "desktop", onNavigate }: Props
         ref={triggerRef}
         type="button"
         className={cn(
-          "user-menu-trigger inline-flex max-w-[13rem] items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] py-1.5 pl-1.5 pr-3 text-[0.8rem] font-semibold text-white shadow-sm backdrop-blur-md transition-all hover:border-amber-400/50 hover:bg-white/[0.08] xl:max-w-[15rem] xl:text-sm",
-          open && "border-amber-400/60 bg-white/[0.1] ring-2 ring-amber-400/20"
+          "user-menu-trigger inline-flex max-w-[13rem] items-center gap-2 rounded-full border border-line-strong bg-transparent py-1.5 pl-1.5 pr-3 text-[0.8rem] font-semibold text-paper shadow-sm backdrop-blur-md transition-all hover:border-lime-400/50 hover:bg-white/[0.08] xl:max-w-[15rem] xl:text-sm",
+          open && "border-lime-400/60 bg-white/[0.1] ring-2 ring-lime-400/20"
         )}
         aria-expanded={open}
         aria-haspopup="menu"
@@ -385,12 +385,12 @@ export function UserAccountMenu({ user, variant = "desktop", onNavigate }: Props
           setOpen((value) => !value);
         }}
       >
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 via-amber-500 to-amber-700 text-xs font-black text-black shadow-md ring-1 ring-white/30" aria-hidden>
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-lime-400 via-lime-500 to-lime-700 text-xs font-black text-black shadow-md ring-1 ring-white/30" aria-hidden>
           {initials}
         </span>
         <span className="truncate">{label.split(" ")[0]}</span>
         <ChevronDown
-          className={cn("h-3.5 w-3.5 shrink-0 text-white/50 transition-transform duration-200", open && "rotate-180 text-amber-300")}
+          className={cn("h-3.5 w-3.5 shrink-0 text-paper-muted transition-transform duration-200", open && "rotate-180 text-lime-300")}
           aria-hidden
         />
       </button>

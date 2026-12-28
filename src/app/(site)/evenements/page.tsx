@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EventCard } from "@/components/events/EventCard";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getPublishedEvents, getVisibleEventCategories } from "@/lib/data";
@@ -26,9 +27,10 @@ export default async function EventsPage({ searchParams }: Props) {
 
   return (
     <>
-      <section className="border-b border-line bg-ink-2 pt-28 pb-14">
+      <section className="page-head">
         <div className="mx-auto max-w-7xl px-4 md:px-6">
           <SectionHeading
+            as="h1"
             eyebrow="Billetterie"
             title="Événements"
             description="Réservez vos places pour les soirées, concerts et rendez-vous culturels KISHA BUZZ."
@@ -42,10 +44,10 @@ export default async function EventsPage({ searchParams }: Props) {
             <Link
               href="/evenements"
               className={cn(
-                "rounded-md border px-3 py-2 text-sm",
+                "chip",
                 !categorie
-                  ? "border-ember bg-ember text-on-ember"
-                  : "border-line text-paper-muted hover:text-paper"
+                  ? "is-active"
+                  : ""
               )}
             >
               Tous
@@ -55,10 +57,10 @@ export default async function EventsPage({ searchParams }: Props) {
                 key={category.id}
                 href={`/evenements?categorie=${category.slug}`}
                 className={cn(
-                  "rounded-md border px-3 py-2 text-sm",
+                  "chip",
                   categorie === category.slug
-                    ? "border-ember bg-ember text-on-ember"
-                    : "border-line text-paper-muted hover:text-paper"
+                    ? "is-active"
+                    : ""
                 )}
               >
                 {category.name}
@@ -91,8 +93,9 @@ export default async function EventsPage({ searchParams }: Props) {
           </div>
         ) : (
           <EmptyState
-            title="Aucun événement publié"
-            description="Les prochains rendez-vous et la billetterie en ligne apparaîtront ici."
+            title="Le prochain rendez-vous arrive"
+            description="Vous préparez un concert, une soirée ou un festival ? Annoncez-le sur KISHA BUZZ et ouvrez sa billetterie en ligne."
+            action={<ButtonLink href="/contact">Proposer un événement</ButtonLink>}
           />
         )}
       </section>

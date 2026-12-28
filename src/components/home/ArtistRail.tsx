@@ -22,7 +22,6 @@ function ArtistSlide({
   onToggleLike,
   onMessage,
   liking,
-  duplicate = false,
 }: {
   artist: ArtistCard;
   liked: boolean;
@@ -30,7 +29,6 @@ function ArtistSlide({
   onToggleLike: () => void;
   onMessage: () => void;
   liking: boolean;
-  duplicate?: boolean;
 }) {
   return (
     <article className="artist-card">
@@ -39,24 +37,19 @@ function ArtistSlide({
           src={artist.image}
           alt={artist.name}
           fill
-          sizes="240px"
+          sizes="(max-width: 768px) 76vw, 26rem"
           className="object-cover"
         />
-        <div className="artist-card-shade" />
-        {duplicate ? (
-          <span className="artist-message-button" aria-hidden="true"><MessageCircle size={17} /></span>
-        ) : (
-          <button type="button" className="artist-message-button" onClick={onMessage} aria-label={`Commenter ${artist.name}`} title="Commenter">
+      </div>
+      <div className="artist-card-meta">
+        <p className="artist-card-name">{artist.name}</p>
+        <p className="artist-card-role">{artist.role}</p>
+      </div>
+      <div className="artist-card-actions">
+        <button type="button" className="artist-message-button" onClick={onMessage} aria-label={`Commenter ${artist.name}`} title="Commenter">
             <MessageCircle size={17} />
           </button>
-        )}
-        {duplicate ? (
-          <span className={`artist-like-button ${liked ? "is-liked" : ""}`} aria-hidden="true">
-            <Heart size={18} fill={liked ? "currentColor" : "none"} />
-            <span>{likes}</span>
-          </span>
-        ) : (
-          <button
+        <button
             type="button"
             className={`artist-like-button ${liked ? "is-liked" : ""}`}
             onClick={onToggleLike}
@@ -67,9 +60,7 @@ function ArtistSlide({
             <Heart size={18} fill={liked ? "currentColor" : "none"} />
             <span>{likes}</span>
           </button>
-        )}
-        {!duplicate ? (
-          <ShareButtons
+        <ShareButtons
             title={`${artist.name} · ${artist.role} | KISHA BUZZ`}
             path={`/?spotlight=${encodeURIComponent(artist.slug)}#artistes-a-la-une`}
             compact
@@ -77,11 +68,6 @@ function ArtistSlide({
             iconOnly
             className="artist-share-button"
           />
-        ) : null}
-      </div>
-      <div className="artist-card-meta">
-        <p className="artist-card-name">{artist.name}</p>
-        <p className="artist-card-role">{artist.role}</p>
       </div>
     </article>
   );
@@ -124,28 +110,20 @@ export function ArtistRail({ artists, signedIn }: { artists: ArtistCard[]; signe
   }
 
   return (
-    <section id="artistes-a-la-une" className="border-y border-line bg-ink-2 py-10 md:py-14 kb-defer" aria-label="Artistes à la une">
-      <div className="mx-auto mb-6 flex max-w-7xl items-end justify-between gap-4 px-4 md:px-6">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ember-text">
-            Spotlight
-          </p>
-          <h2 className="mt-2 font-display text-2xl md:text-4xl">Artistes à la une</h2>
-        </div>
-        <div className="flex items-center gap-3">
-          <p className="hidden text-sm text-paper-muted sm:block">Culture · Scène · Médias</p>
-          <ShareButtons
-            title="Spotlight · Artistes à la une | KISHA BUZZ"
-            path="/#artistes-a-la-une"
-            compact
-            compactLabel="Partager"
-          />
-        </div>
+    <section id="artistes-a-la-une" className="scroll-mt-20 py-14 md:py-24" aria-labelledby="artistes-titre">
+      <div className="mx-auto mb-7 flex max-w-7xl items-end justify-between gap-4 px-4 md:mb-10 md:px-6">
+        <h2 id="artistes-titre" className="font-display text-3xl leading-[1.08] md:text-5xl">
+          Artistes à la une
+        </h2>
+        <ShareButtons
+          title="Artistes à la une | KISHA BUZZ"
+          path="/#artistes-a-la-une"
+          compact
+          compactLabel="Partager"
+        />
       </div>
 
-      <div className="artist-rail">
-        <div className="artist-rail-track">
-          <div className="artist-rail-set">
+      <div className="artist-row">
             {artists.map((artist, i) => (
               <ArtistSlide
                 key={artistKey(artist, i)}
@@ -157,25 +135,9 @@ export function ArtistRail({ artists, signedIn }: { artists: ArtistCard[]; signe
                 liking={isLiking}
               />
             ))}
-          </div>
-          <div className="artist-rail-set artist-rail-dup" aria-hidden>
-            {artists.map((artist, i) => (
-              <ArtistSlide
-                key={`dup-${artistKey(artist, i)}`}
-                artist={artist}
-                liked={artistEngagement[artistKey(artist, i)]?.liked || false}
-                likes={artistEngagement[artistKey(artist, i)]?.likes || 0}
-                onToggleLike={() => {}}
-                onMessage={() => {}}
-                liking={false}
-                duplicate
-              />
-            ))}
-          </div>
-        </div>
       </div>
 
-      {likeMessage ? <p className="mx-auto mt-4 max-w-7xl px-4 text-sm text-rose-300 md:px-6">{likeMessage}</p> : null}
+      {likeMessage ? <p className="mx-auto mt-4 max-w-7xl px-4 font-semibold text-ember-text md:px-6" role="status">{likeMessage}</p> : null}
 
       {activeArtist?.id ? (
         <div className="spotlight-message-modal" role="dialog" aria-modal="true" aria-labelledby="spotlight-message-title">

@@ -14,9 +14,10 @@ export default async function CollaborationsPage() {
 
   return (
     <>
-      <section className="border-b border-line bg-ink-2 pt-28 pb-14">
+      <section className="page-head">
         <div className="mx-auto max-w-7xl px-4 md:px-6">
           <SectionHeading
+            as="h1"
             eyebrow="Réseau"
             title="Collaborations & partenaires"
             description="Les partenaires officiels publiés apparaissent ici. Aucun nom n'est inventé."
@@ -28,7 +29,7 @@ export default async function CollaborationsPage() {
         {partners.length ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {partners.map((p) => (
-              <div key={p.id} className="border border-line bg-ink-2 p-6">
+              <div key={p.id} className="rounded-lg border border-line bg-ink-2 p-6">
                 {p.logo ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -43,7 +44,7 @@ export default async function CollaborationsPage() {
                   <p className="mt-3 text-sm leading-relaxed text-paper-muted">{p.description}</p>
                 ) : null}
                 {p.project ? (
-                  <p className="mt-3 text-xs uppercase tracking-[0.18em] text-ember-text">
+                  <p className="mt-3 eyebrow">
                     {p.project}
                   </p>
                 ) : null}

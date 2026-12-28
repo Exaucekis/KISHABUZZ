@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CoverFallback } from "@/components/content/CoverFallback";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getPortfolio } from "@/lib/data";
@@ -33,9 +35,10 @@ export default async function PortfolioPage({ searchParams }: Props) {
 
   return (
     <>
-      <section className="border-b border-line bg-ink-2 pt-28 pb-14">
+      <section className="page-head">
         <div className="mx-auto max-w-7xl px-4 md:px-6">
           <SectionHeading
+            as="h1"
             eyebrow="Productions"
             title="Portfolio média"
             description="Reportages, interviews, couvertures, productions et activités médiatiques."
@@ -44,14 +47,14 @@ export default async function PortfolioPage({ searchParams }: Props) {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-10 md:px-6">
-        <div className="flex flex-wrap gap-2">
+        <div className={cn("flex flex-wrap gap-2", !items.length && !active && "hidden")}>
           <Link
             href="/portfolio"
             className={cn(
-              "rounded-md border px-3 py-2 text-sm",
+              "chip",
               !active
-                ? "border-ember bg-ember text-on-ember"
-                : "border-line text-paper-muted hover:text-paper"
+                ? "is-active"
+                : ""
             )}
           >
             Tout
@@ -61,10 +64,10 @@ export default async function PortfolioPage({ searchParams }: Props) {
               key={t}
               href={`/portfolio?type=${t}`}
               className={cn(
-                "rounded-md border px-3 py-2 text-sm",
+                "chip",
                 active === t
-                  ? "border-ember bg-ember text-on-ember"
-                  : "border-line text-paper-muted hover:text-paper"
+                  ? "is-active"
+                  : ""
               )}
             >
               {portfolioTypeLabel(t)}
@@ -80,7 +83,7 @@ export default async function PortfolioPage({ searchParams }: Props) {
               <Link
                 key={item.id}
                 href={`/portfolio/${item.slug}`}
-                className="group border border-line bg-ink-2 transition hover:border-ember/50 focus-ring"
+                className="group overflow-hidden rounded-lg border border-line bg-ink-2 transition hover:border-ember/50 focus-ring"
               >
                 <div className="aspect-[16/9] overflow-hidden bg-ink-3">
                   {item.coverImage ? (
@@ -93,13 +96,11 @@ export default async function PortfolioPage({ searchParams }: Props) {
                       loading="lazy"
                     />
                   ) : (
-                    <div className="flex h-full items-end p-5">
-                      <span className="font-display text-4xl text-paper/15">KB</span>
-                    </div>
+                    <CoverFallback />
                   )}
                 </div>
                 <div className="p-5 md:p-6">
-                  <p className="text-xs uppercase tracking-[0.2em] text-ember-text">
+                  <p className="eyebrow">
                     {portfolioTypeLabel(item.type)}
                   </p>
                   <h2 className="mt-2 font-display text-2xl group-hover:text-ember-text md:text-3xl">
@@ -118,8 +119,9 @@ export default async function PortfolioPage({ searchParams }: Props) {
           </div>
         ) : (
           <EmptyState
-            title="Portfolio en construction"
-            description="Les projets médiatiques seront ajoutés depuis l'administration."
+            title={active ? "Aucune production dans cette catégorie" : "Votre projet peut ouvrir ce portfolio"}
+            description="Reportage, interview, couverture d’événement ou production : parlez-nous de votre idée."
+            action={<ButtonLink href="/contact">Parler de votre projet</ButtonLink>}
           />
         )}
       </section>

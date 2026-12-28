@@ -1,0 +1,661 @@
+/* ==========================================================================
+   KISHA BUZZ — habillage du site public (chargé par app/(site)/layout.tsx)
+   Citron = action. Orange = Arena Culture uniquement.
+   ========================================================================== */
+
+.eyebrow {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--ember-text);
+}
+
+.eyebrow + :is(h1, h2) {
+  margin-top: 0.75rem;
+}
+
+/* ─── En-tête ─── */
+.site-header {
+  background: color-mix(in srgb, var(--ink) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid transparent;
+}
+
+.site-header.is-raised {
+  border-bottom-color: var(--line);
+}
+
+.site-nav-link {
+  position: relative;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0 0.8rem;
+  font-size: 0.925rem;
+  font-weight: 500;
+  color: var(--paper-muted);
+  transition: color 0.18s ease;
+}
+
+.site-nav-link:hover,
+.site-nav-link.is-active {
+  color: var(--paper);
+}
+
+.site-nav-link.is-active::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.8rem 0.35rem;
+  height: 2px;
+  background: var(--ember-text);
+}
+
+.site-nav-link--arena,
+.site-nav-link--arena:hover {
+  color: var(--arena-orange);
+  font-weight: 700;
+}
+
+.site-nav-link--arena.is-active::after {
+  background: var(--arena-orange);
+}
+
+:root {
+  --arena-orange: #ff9a1f;
+}
+
+html.light,
+html[data-theme="light"] {
+  --arena-orange: #92590a;
+}
+
+.site-icon-btn {
+  display: inline-grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 0.5rem;
+  color: var(--paper);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.site-icon-btn:hover {
+  background: var(--ink-3);
+}
+
+.site-cta {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.1rem;
+  border-radius: 0.5rem;
+  background: var(--ember);
+  color: var(--on-ember);
+  font-size: 0.925rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.18s ease;
+}
+
+.site-cta:hover {
+  background: var(--ember-hot);
+}
+
+/* ─── Menu mobile plein écran ─── */
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  display: flex;
+  flex-direction: column;
+  background: var(--ink);
+  color: var(--paper);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-0.75rem);
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 0.25s;
+}
+
+.mobile-menu.is-open {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.mobile-menu__link {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-syne), sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.mobile-menu__link.is-active {
+  color: var(--ember-text);
+}
+
+.mobile-menu__link--arena,
+.mobile-menu__link--arena.is-active {
+  color: var(--arena-orange);
+}
+
+/* ─── À la une (accueil) ─── */
+.feature {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding-top: 4.25rem;
+}
+
+.feature__backdrop {
+  position: absolute;
+  inset: -4rem;
+  z-index: -2;
+  background-size: cover;
+  background-position: center;
+  filter: blur(48px) saturate(1.15);
+  opacity: 0.4;
+}
+
+.feature::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--ink) 45%, transparent), var(--ink) 96%);
+}
+
+html.light .feature__backdrop,
+html[data-theme="light"] .feature__backdrop {
+  opacity: 0.22;
+}
+
+.feature--media::after {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.88));
+}
+
+.feature__grid {
+  display: grid;
+  gap: 1.75rem;
+  align-items: center;
+  padding-block: 1.25rem 3rem;
+}
+
+.feature__visual {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-height: 58svh;
+  aspect-ratio: 1;
+  border-radius: 0.5rem;
+  background: var(--ink-3);
+}
+
+.feature__visual--video {
+  aspect-ratio: auto;
+  max-height: none;
+}
+
+.feature__title {
+  font-size: clamp(2rem, 1.35rem + 3vw, 4rem);
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+@media (min-width: 1024px) {
+  .feature__grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 4rem;
+    min-height: min(calc(100svh - 4.25rem), 46rem);
+    padding-block: 2rem 3.5rem;
+  }
+
+  .feature__visual {
+    order: 2;
+    max-height: 38rem;
+  }
+}
+
+/* ─── Artistes : grandes affiches, sans défilement automatique ─── */
+.artist-rail {
+  mask-image: none;
+}
+
+.artist-row {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-inline: 1rem;
+  padding-bottom: 0.5rem;
+  scroll-padding-inline: 1rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.artist-row::-webkit-scrollbar {
+  display: none;
+}
+
+.artist-row .artist-card {
+  width: min(76vw, 20rem);
+  scroll-snap-align: start;
+}
+
+.artist-card-media {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 0.5rem;
+}
+
+.artist-card-meta {
+  position: static;
+  padding: 1rem 0 0;
+  color: var(--paper);
+}
+
+.artist-card-name {
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+}
+
+.artist-card-role {
+  color: var(--paper-muted);
+  font-size: 0.925rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.artist-card-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.artist-card-actions .artist-message-button,
+.artist-card-actions .artist-share-button,
+.artist-card-actions .artist-like-button {
+  position: static;
+}
+
+.artist-card-actions .artist-message-button,
+.artist-card-actions .artist-share-button button,
+.artist-card-actions .artist-like-button:not(.is-liked) {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--paper);
+  backdrop-filter: none;
+}
+
+.artist-card-actions .artist-message-button:hover,
+.artist-card-actions .artist-share-button button:hover,
+.artist-card-actions .artist-like-button:not(.is-liked):hover {
+  background: var(--ink-3);
+  transform: none;
+}
+
+.artist-message-button,
+.artist-share-button button {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.artist-like-button {
+  order: -1;
+  min-width: 3.75rem;
+  height: 2.75rem;
+}
+
+@media (min-width: 768px) {
+  .artist-row {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+    scroll-padding-inline: 1.5rem;
+    gap: 1.25rem;
+  }
+
+  .artist-row .artist-card {
+    width: auto;
+    min-width: 17rem;
+    max-width: 26rem;
+    flex: 1 0 0;
+  }
+}
+
+/* ─── Bande Arena Culture ─── */
+.arena-band {
+  --ink: #0d0a06;
+  --ink-2: #17120b;
+  --ink-3: #221a10;
+  --paper: #fffaf2;
+  --paper-muted: #c4b8a5;
+  --line: rgba(255, 200, 130, 0.18);
+  --ember: #ff9a1f;
+  --ember-hot: #ffb14f;
+  --ember-text: #ff9a1f;
+  --on-ember: #150c00;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.home-video {
+  max-width: none;
+  border: 0;
+  border-radius: 0.5rem;
+  box-shadow: none;
+}
+
+.home-video:hover {
+  box-shadow: none;
+}
+
+/* ─── Lecteur vidéo ─── */
+.kb-embed__poster {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #000;
+  color: #ff9a1f;
+  cursor: pointer;
+  text-align: left;
+}
+
+.kb-embed__poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kb-embed__poster-fallback {
+  width: 100%;
+  height: 100%;
+  background: #17120b;
+}
+
+.kb-embed__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent 60%);
+}
+
+.kb-embed__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(4rem, 12%, 5.5rem);
+  transform: translate(-50%, -50%);
+  transition: transform 0.2s ease;
+}
+
+.kb-embed__poster:hover .kb-embed__play {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.kb-embed__play-icon {
+  width: 100%;
+  height: auto;
+}
+
+.kb-embed__caption {
+  position: absolute;
+  inset: auto 1rem 0.9rem;
+  display: grid;
+  gap: 0.15rem;
+  color: #fff;
+}
+
+.kb-embed__caption-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #ff9a1f;
+}
+
+.kb-embed__caption-title {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ─── En-tête des pages intérieures ─── */
+.page-head {
+  padding-top: 7rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (min-width: 768px) {
+  .page-head {
+    padding-top: 9rem;
+    padding-bottom: 3.5rem;
+  }
+}
+
+.page-title {
+  font-size: clamp(2.25rem, 1.5rem + 3.2vw, 4.25rem);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+/* ─── Filtres ─── */
+.chip {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0 1.05rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.925rem;
+  font-weight: 600;
+  color: var(--paper);
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.chip:hover {
+  border-color: var(--paper);
+}
+
+.chip.is-active {
+  border-color: var(--ember);
+  background: var(--ember);
+  color: var(--on-ember);
+}
+
+/* ─── Connexion ─── */
+.auth-stage {
+  background: var(--ink);
+}
+
+.auth-card {
+  border-radius: 0.75rem;
+  background: var(--ink-2);
+  box-shadow: none;
+}
+
+.auth-label {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.925rem;
+  color: var(--paper);
+}
+
+.auth-field {
+  border-color: var(--line-strong);
+  font-size: 1rem;
+}
+
+.auth-submit {
+  min-height: 3rem;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.auth-error {
+  font-size: 0.925rem;
+  color: #ff8a8a;
+}
+
+html.light .auth-error,
+html[data-theme="light"] .auth-error {
+  color: var(--danger);
+}
+
+.auth-feature-item {
+  display: flex;
+  gap: 0.85rem;
+  padding-block: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.auth-feature-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex-shrink: 0;
+  margin-top: 0.45rem;
+  background: var(--ember-text);
+}
+
+@media (max-width: 640px) {
+  .auth-card-head,
+  .auth-card-body,
+  .auth-card-foot {
+    padding-inline: 1.25rem;
+  }
+}
+
+/* ─── Compte ─── */
+.account-hero,
+.account-card,
+.account-action-card {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--ink-2);
+}
+
+.account-hero {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem;
+}
+
+.account-action-card {
+  display: flex;
+  gap: 0.9rem;
+  padding: 1.15rem;
+  transition: border-color 0.18s ease;
+}
+
+.account-action-card:hover,
+.account-action-card--primary {
+  border-color: var(--ember-text);
+}
+
+.user-menu-avatar {
+  display: inline-grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ember);
+  color: var(--on-ember);
+  font-weight: 700;
+}
+
+.user-role-badge {
+  display: inline-flex;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* Le menu du compte est conçu sur fond sombre, dans les deux thèmes. */
+.user-menu-panel {
+  background: #111111;
+  color: #ffffff;
+}
+
+/* ─── Mouvement réduit ─── */
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu {
+    transform: none;
+  }
+}
+
+/* ─── Commentaire privé à un artiste ─── */
+.spotlight-message-modal {
+  z-index: 140;
+}
+
+.spotlight-message-modal__panel {
+  --paper-muted: #b5b5b0;
+  --ember-text: #c6ff00;
+  border-radius: 0.75rem;
+  color: #ffffff;
+}
+
+.spotlight-message-modal__artist p {
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.spotlight-message-modal__close {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.spotlight-message-modal__form button {
+  min-height: 2.75rem;
+  border-radius: 0.5rem;
+}
+
+/* ─── Titres : une seule graisse et des chiffres alignés ─── */
+.font-display,
+.arena-space :is(h1, h2, h3) {
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+}
+
+.arena-space .ac-hero__cta {
+  align-items: stretch;
+}
+
+@media (min-width: 520px) {
+  .arena-space .ac-hero__cta {
+    align-items: center;
+  }
+}
+
+.arena-space .ac-btn {
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.arena-space .ac-btn--primary {
+  border-color: #f59e0b;
+  background: #f59e0b;
+  color: #120c02;
+}

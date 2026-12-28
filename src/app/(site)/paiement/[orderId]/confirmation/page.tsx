@@ -28,7 +28,7 @@ export default async function PaymentConfirmationPage({ params }: Props) {
 
   return (
     <section className="mx-auto max-w-2xl px-4 py-28 md:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ember-text">Confirmation</p>
+      <p className="eyebrow">Confirmation</p>
       <h1 className="mt-3 font-display text-4xl uppercase">Billets confirmés</h1>
       <p className="mt-4 text-lg text-paper-muted">
         Commande {order.orderNumber} · {formatMoney(order.amount, order.currency)}
@@ -38,7 +38,7 @@ export default async function PaymentConfirmationPage({ params }: Props) {
       </p>
       <ul className="mt-8 space-y-3">
         {order.tickets.map((ticket) => (
-          <li key={ticket.id} className="border border-line bg-ink-2 px-4 py-3">
+          <li key={ticket.id} className="rounded-lg border border-line bg-ink-2 px-4 py-3">
             <p className="font-semibold">{ticket.ticketType.name}</p>
             <p className="mt-1 font-mono text-sm text-ember-text">{ticket.publicCode}</p>
             <Link href={`/compte/billets/${ticket.id}`} className="mt-2 inline-block text-sm font-semibold text-ember-text">

@@ -33,9 +33,10 @@ export default async function PublicationsPage({ searchParams }: Props) {
 
   return (
     <>
-      <section className="border-b border-line bg-ink-2 pt-28 pb-14">
+      <section className="page-head">
         <div className="mx-auto max-w-7xl px-4 md:px-6">
           <SectionHeading
+            as="h1"
             eyebrow="Média"
             title="Publications"
             description="Articles, analyses et contenus culturels publiés par KISHA BUZZ."
@@ -49,10 +50,10 @@ export default async function PublicationsPage({ searchParams }: Props) {
             <Link
               href="/publications"
               className={cn(
-                "rounded-md border px-3 py-2 text-sm",
+                "chip",
                 !categorySlug
-                  ? "border-ember bg-ember text-on-ember"
-                  : "border-line text-paper-muted hover:text-paper"
+                  ? "is-active"
+                  : ""
               )}
             >
               Toutes
@@ -62,10 +63,10 @@ export default async function PublicationsPage({ searchParams }: Props) {
                 key={cat.id}
                 href={`/publications?categorie=${cat.slug}`}
                 className={cn(
-                  "rounded-md border px-3 py-2 text-sm",
+                  "chip",
                   categorySlug === cat.slug
-                    ? "border-ember bg-ember text-on-ember"
-                    : "border-line text-paper-muted hover:text-paper"
+                    ? "is-active"
+                    : ""
                 )}
               >
                 {cat.name}

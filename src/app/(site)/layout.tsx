@@ -6,6 +6,7 @@ import { OrganizationJsonLd } from "@/components/seo/JsonLd";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { auth } from "@/lib/auth";
 import { getSettings } from "@/lib/data";
+import "../site.css";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -20,7 +21,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <SessionProvider>
         <ThemeProvider>
           <SiteHeader
-            siteTitle={settings.siteTitle}
+            phone={settings.phone}
             user={
               session?.user
                 ? { name: session.user.name ?? null, role: session.user.role }

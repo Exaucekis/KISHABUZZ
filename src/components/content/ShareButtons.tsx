@@ -51,7 +51,7 @@ export function ShareButtons({
       <button
         type="button"
         onClick={nativeShare}
-        className="inline-flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm hover:bg-ink-3"
+        className="inline-flex items-center gap-2 min-h-11 rounded-lg border border-line-strong px-3 py-2 text-sm font-semibold hover:bg-ink-3"
       >
         <Share2 className="h-4 w-4" />
         {iconOnly ? <span className="sr-only">{copied ? "Lien copié" : compactLabel}</span> : compact ? (copied ? "Lien copié" : compactLabel) : "Partager / Story"}
@@ -62,7 +62,7 @@ export function ShareButtons({
         href={`https://wa.me/?text=${text}%20${encoded}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm hover:bg-ink-3"
+        className="inline-flex items-center gap-2 min-h-11 rounded-lg border border-line-strong px-3 py-2 text-sm font-semibold hover:bg-ink-3"
       >
         <MessageCircle className="h-4 w-4" />
         WhatsApp
@@ -71,7 +71,7 @@ export function ShareButtons({
         href={`https://www.facebook.com/sharer/sharer.php?u=${encoded}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm hover:bg-ink-3"
+        className="inline-flex items-center gap-2 min-h-11 rounded-lg border border-line-strong px-3 py-2 text-sm font-semibold hover:bg-ink-3"
       >
         <Share2 className="h-4 w-4" />
         Facebook
@@ -80,16 +80,16 @@ export function ShareButtons({
         href={`https://twitter.com/intent/tweet?url=${encoded}&text=${text}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm hover:bg-ink-3"
+        className="inline-flex items-center gap-2 min-h-11 rounded-lg border border-line-strong px-3 py-2 text-sm font-semibold hover:bg-ink-3"
       >
         X
       </a>
       <button
         type="button"
         onClick={copy}
-        className="inline-flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm hover:bg-ink-3"
+        className="inline-flex items-center gap-2 min-h-11 rounded-lg border border-line-strong px-3 py-2 text-sm font-semibold hover:bg-ink-3"
       >
-        {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
+        {copied ? <Check className="h-4 w-4 text-ok" /> : <Copy className="h-4 w-4" />}
         {copied ? "Copié" : "Copier le lien"}
       </button>
         </>

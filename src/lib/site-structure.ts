@@ -6,6 +6,7 @@ import {
   Handshake,
   Mail,
   Mic2,
+  Newspaper,
   Search,
   type LucideIcon,
 } from "lucide-react";
@@ -30,6 +31,23 @@ export const SITE_ARENA = {
 } as const;
 
 export const SITE_SEARCH = { href: "/recherche", label: "Recherche", icon: Search } as const;
+
+/** Actualités : chroniques et publications, au même endroit que « Tout voir » sur l’accueil. */
+export const SITE_NEWS = { href: "/publications", label: "Actualités", icon: Newspaper } as const;
+
+/** En-tête : ce que le public vient voir d’abord. Contact est porté par le bouton « Collaborer ». */
+export const SITE_NAV_HEADER = [
+  SITE_ARENA,
+  SITE_NEWS,
+  ...SITE_NAV.filter((item) => ["/evenements", "/portfolio", "/a-propos"].includes(item.href)),
+];
+
+/** Menu mobile : l’en-tête complété par l’accueil, les partenaires et la recherche. */
+export const SITE_NAV_MOBILE = [
+  SITE_NAV[0],
+  ...SITE_NAV_HEADER,
+  ...SITE_NAV.filter((item) => ["/collaborations", "/contact"].includes(item.href)),
+];
 
 /** Menu KISHA BUZZ avec Arena après Portfolio — mobile et pied de page. */
 export const SITE_NAV_WITH_ARENA = [

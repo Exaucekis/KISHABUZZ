@@ -29,9 +29,9 @@ export default async function PortfolioDetailPage({ params }: Props) {
 
   return (
     <article>
-      <header className="border-b border-line bg-ink-2 pt-28 pb-12">
+      <header className="page-head">
         <div className="mx-auto max-w-4xl px-4 md:px-6">
-          <p className="mb-3 text-xs uppercase tracking-[0.22em] text-ember-hot">
+          <p className="mb-3 eyebrow">
             {portfolioTypeLabel(item.type)}
           </p>
           <h1 className="font-display text-4xl leading-tight md:text-5xl lg:text-6xl">
@@ -70,7 +70,7 @@ export default async function PortfolioDetailPage({ params }: Props) {
               href={item.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-ember-hot hover:underline"
+              className="text-ember-text hover:underline"
             >
               Voir le projet externe →
             </a>
@@ -109,7 +109,7 @@ export default async function PortfolioDetailPage({ params }: Props) {
         ) : null}
 
         <p className="mt-12">
-          <Link href="/portfolio" className="text-sm text-ember-hot">
+          <Link href="/portfolio" className="text-sm text-ember-text">
             ← Retour au portfolio
           </Link>
         </p>

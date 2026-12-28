@@ -10,12 +10,12 @@ type Props = {
 
 export function ButtonLink({ href, children, variant = "primary", className }: Props) {
   const base =
-    "btn-interactive inline-flex max-w-full items-center justify-center gap-2 rounded-md px-5 py-3 text-center text-sm font-bold tracking-wide focus-ring";
+    "btn-interactive inline-flex max-w-full items-center justify-center gap-2 rounded-lg min-h-12 px-6 py-3 text-center text-base font-bold";
 
   const variants = {
-    primary: "bg-ember text-on-ember shadow-md hover:bg-ember-hot",
+    primary: "bg-ember text-on-ember hover:bg-ember-hot",
     secondary:
-      "border-2 border-ink-contrast bg-transparent text-paper hover:bg-ink-3 hover:border-ember-text",
+      "border border-line-strong bg-transparent text-paper hover:border-paper",
     arena: "border-2 border-ember bg-ember text-on-ember hover:bg-ember-hot",
     ghost: "text-paper-muted hover:text-paper hover:bg-ink-3",
   };

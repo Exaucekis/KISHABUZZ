@@ -56,15 +56,15 @@ export function ArticleDetail({
 
   return (
     <article>
-      <header className="border-b border-line bg-ink-2 pt-28 pb-12">
+      <header className="page-head">
         <div className="mx-auto max-w-3xl px-4 md:px-6">
           {isStaffPreview ? (
             <PreviewBanner status={article.status} editHref={articleEditPath(article.id)} />
           ) : null}
-          <p className="mb-3 text-xs uppercase tracking-[0.22em] text-ember-hot">
+          <p className="mb-3 eyebrow">
             {isChronique ? "Chronique" : article.category?.name || "Publication"}
           </p>
-          <h1 className="font-display text-4xl leading-tight md:text-5xl lg:text-6xl">
+          <h1 className="font-display break-words text-3xl leading-[1.08] md:text-5xl">
             {article.title}
           </h1>
           <div className="mt-5 flex flex-wrap gap-3 text-sm text-paper-muted">
@@ -82,12 +82,12 @@ export function ArticleDetail({
       </header>
 
       {article.coverImage ? (
-        <div className="mx-auto max-w-5xl px-4 pt-10 md:px-6">
+        <div className="mx-auto max-w-4xl px-4 pt-10 md:px-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={article.coverImage}
             alt={imageAlt(article.coverAlt, article.title)}
-            className="aspect-[21/9] w-full object-cover"
+            className="max-h-[80svh] w-full rounded-lg object-contain"
             style={coverFocusStyle(article.coverFocus)}
           />
         </div>
@@ -95,15 +95,15 @@ export function ArticleDetail({
 
       <div className="mx-auto max-w-3xl px-4 py-12 md:px-6">
         {article.excerpt ? (
-          <p className="mb-8 font-serif text-xl leading-relaxed text-paper-muted">
+          <p className="mb-8 text-xl leading-relaxed text-paper-muted">
             {article.excerpt}
           </p>
         ) : null}
         <ArticleBody
           className={
             isChronique
-              ? "prose-editorial space-y-4 text-base leading-relaxed text-paper md:text-lg [&_a]:text-ember-hot [&_h2]:font-display [&_h2]:text-3xl [&_h3]:font-display [&_h3]:text-2xl [&_p]:text-paper-muted"
-              : "space-y-4 text-base leading-relaxed md:text-lg [&_a]:text-ember-hot [&_h2]:font-display [&_h2]:text-3xl [&_h3]:font-display [&_h3]:text-2xl [&_p]:text-paper-muted"
+              ? "prose-editorial space-y-4 text-base leading-relaxed text-paper md:text-lg [&_a]:text-ember-text [&_h2]:font-display [&_h2]:text-3xl [&_h3]:font-display [&_h3]:text-2xl [&_p]:text-paper/85"
+              : "space-y-4 text-base leading-relaxed md:text-lg [&_a]:text-ember-text [&_h2]:font-display [&_h2]:text-3xl [&_h3]:font-display [&_h3]:text-2xl [&_p]:text-paper/85"
           }
           html={article.content}
         />
@@ -113,7 +113,7 @@ export function ArticleDetail({
             {tags.map((tag) => (
               <span
                 key={tag.id}
-                className="border border-line px-3 py-1 text-xs uppercase tracking-[0.16em] text-paper-muted"
+                className="rounded-full border border-line px-3 py-1 text-sm text-paper-muted"
               >
                 {tag.name}
               </span>
@@ -123,7 +123,7 @@ export function ArticleDetail({
 
         {!isStaffPreview ? (
           <div className="mt-12 border-t border-line pt-8">
-            <p className="mb-4 text-xs uppercase tracking-[0.2em] text-paper-muted">Partager</p>
+            <p className="mb-4 text-sm font-semibold text-paper-muted">Partager</p>
             <ShareButtons title={article.title} path={path} />
           </div>
         ) : null}
@@ -149,7 +149,7 @@ export function ArticleDetail({
               ))}
             </div>
             <p className="mt-8">
-              <Link href={isChronique ? "/chroniques" : "/publications"} className="text-sm text-ember-hot">
+              <Link href={isChronique ? "/chroniques" : "/publications"} className="inline-flex min-h-11 items-center font-semibold text-ember-text">
                 {isChronique ? "← Toutes les chroniques" : "← Toutes les publications"}
               </Link>
             </p>

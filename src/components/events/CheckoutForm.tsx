@@ -242,7 +242,7 @@ export function CheckoutForm({
       ) : null}
 
       <div className="border border-line bg-ink px-4 py-4">
-        <p className="text-xs uppercase tracking-wide text-paper-muted">Récapitulatif</p>
+        <p className="text-sm font-semibold text-paper-muted">Récapitulatif</p>
         {lines.length ? (
           <>
             <ul className="mt-3 space-y-1 text-sm">
@@ -275,10 +275,10 @@ export function CheckoutForm({
           defaultValue={phone}
           autoComplete="tel"
           placeholder="0974 105 940"
-          className="w-full border border-line bg-ink-2 px-4 py-3 text-paper focus-ring"
+          className="w-full rounded-lg border border-line-strong bg-ink px-4 py-3 text-base text-paper"
         />
         {state.fieldErrors?.phone?.[0] ? (
-          <p className="mt-1 text-sm text-red-400">{state.fieldErrors.phone[0]}</p>
+          <p className="mt-1 text-sm text-danger">{state.fieldErrors.phone[0]}</p>
         ) : (
           <p className="mt-1 text-xs text-paper-muted">
             Un seul paiement CinetPay pour tout le groupe (Orange Money, M-Pesa, Airtel Money…).
@@ -288,7 +288,7 @@ export function CheckoutForm({
 
       <div className="flex items-end justify-between gap-4 border-t border-line pt-4">
         <div>
-          <p className="text-xs uppercase tracking-wide text-paper-muted">Total</p>
+          <p className="text-sm font-semibold text-paper-muted">Total</p>
           <p className="font-display text-2xl">{formatMoney(cost, currency)}</p>
           <p className="text-sm text-paper-muted">
             {ticketCount
@@ -304,7 +304,7 @@ export function CheckoutForm({
           {pending ? "Redirection…" : cost === 0 ? "Obtenir mes billets" : "Payer avec CinetPay"}
         </button>
       </div>
-      {state.message ? <p className="text-sm text-red-400">{state.message}</p> : null}
+      {state.message ? <p className="text-sm text-danger">{state.message}</p> : null}
     </form>
   );
 }

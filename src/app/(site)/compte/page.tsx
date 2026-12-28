@@ -29,19 +29,16 @@ export default async function ComptePage() {
 
   return (
     <section className="account-page relative min-h-[80vh] overflow-hidden px-4 py-28">
-      <div className="account-page-aurora" aria-hidden />
-
       <div className="relative z-10 mx-auto max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ember-text">Espace membre</p>
-        <h1 className="mt-3 font-display text-4xl uppercase">Mon compte</h1>
-        <span className="section-line mt-4" aria-hidden />
+        <p className="eyebrow">Espace membre</p>
+        <h1 className="mt-3 font-display text-4xl">Mon compte</h1>
 
         <div className="account-hero mt-8">
           <span className="user-menu-avatar user-menu-avatar--live text-sm" aria-hidden>
             {initials}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-2xl uppercase">{session.user.name || "Membre"}</p>
+            <p className="truncate font-display text-2xl">{session.user.name || "Membre"}</p>
             <p className="mt-1 truncate text-sm text-paper-muted">{session.user.email}</p>
             <span
               className={`user-role-badge mt-3 ${
@@ -132,15 +129,15 @@ export default async function ComptePage() {
           </div>
           <div className="grid gap-5 p-6 sm:grid-cols-2">
             <div>
-              <p className="text-xs uppercase tracking-[0.14em] text-paper-muted">Nom</p>
+              <p className="text-sm font-semibold text-paper-muted">Nom</p>
               <p className="mt-1 text-lg font-semibold">{session.user.name || "—"}</p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-[0.14em] text-paper-muted">Email</p>
+              <p className="text-sm font-semibold text-paper-muted">Email</p>
               <p className="mt-1 text-lg font-semibold break-all">{session.user.email}</p>
             </div>
             <div className="sm:col-span-2">
-              <p className="text-xs uppercase tracking-[0.14em] text-paper-muted">Rôle</p>
+              <p className="text-sm font-semibold text-paper-muted">Rôle</p>
               <p className="mt-1 text-lg font-semibold">{roleLabel(session.user.role)}</p>
             </div>
           </div>

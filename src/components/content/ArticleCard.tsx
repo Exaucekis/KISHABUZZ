@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CoverFallback } from "@/components/content/CoverFallback";
 import { imageAlt } from "@/lib/image-alt";
 import { coverFocusStyle } from "@/lib/cover-focus";
 import { formatDate } from "@/lib/utils";
@@ -29,26 +30,24 @@ export function ArticleCard({
   return (
     <article className="group kb-card-motion min-w-0">
       <Link href={href} className="block focus-ring">
-        <div className="kb-shine relative aspect-[16/10] overflow-hidden bg-ink-3">
+        <div className="relative aspect-square overflow-hidden rounded-lg bg-ink-3">
           {coverImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={coverImage}
               alt={imageAlt(coverAlt, title)}
-              className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
+              className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
               style={coverFocusStyle(coverFocus)}
               loading="lazy"
               decoding="async"
               referrerPolicy="no-referrer"
             />
           ) : (
-            <div className="flex h-full w-full items-end bg-gradient-to-br from-[#1f6b00]/40 via-ink-3 to-ink p-4">
-              <span className="font-display text-3xl text-paper/30">KB</span>
-            </div>
+            <CoverFallback />
           )}
         </div>
         <div className="mt-4 space-y-2">
-          <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.18em] text-paper-muted">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-paper-muted">
             {category ? <span className="font-semibold text-ember-text">{category}</span> : null}
             {date ? <span>{formatDate(date)}</span> : null}
           </div>
@@ -56,9 +55,9 @@ export function ArticleCard({
             {title}
           </h3>
           {excerpt ? (
-            <p className="line-clamp-3 text-sm leading-relaxed text-paper-muted">{excerpt}</p>
+            <p className="line-clamp-3 leading-relaxed text-paper-muted">{excerpt}</p>
           ) : null}
-          {author ? <p className="text-xs text-paper-muted">Par {author}</p> : null}
+          {author ? <p className="text-sm text-paper-muted">Par {author}</p> : null}
         </div>
       </Link>
     </article>

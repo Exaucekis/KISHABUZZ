@@ -4,27 +4,27 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { cn } from "@/lib/utils";
 
-export function ThemeToggle({ className }: { className?: string }) {
+export function ThemeToggle({
+  className,
+  labelled = false,
+}: {
+  className?: string;
+  labelled?: boolean;
+}) {
   const { theme, toggleTheme } = useTheme();
-  const isDark = theme === "dark";
+  const next = theme === "dark" ? "Mode clair" : "Mode sombre";
+  const Icon = theme === "dark" ? Sun : Moon;
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      className={cn(
-        "btn-interactive inline-flex items-center gap-2 rounded-md border border-line bg-ink-2 px-3 py-2 text-xs font-bold uppercase tracking-wide text-paper",
-        className
-      )}
-      aria-label={isDark ? "Passer en mode clair" : "Passer en mode sombre"}
-      title={isDark ? "Mode clair" : "Mode sombre"}
+      className={cn(labelled ? "chip gap-2" : "site-icon-btn", className)}
+      aria-label={labelled ? undefined : next}
+      title={labelled ? undefined : next}
     >
-      {isDark ? (
-        <Sun className="h-4 w-4 shrink-0 text-[#c6ff00]" />
-      ) : (
-        <Moon className="h-4 w-4 shrink-0 text-ember-text" />
-      )}
-      <span className="hidden md:inline">{isDark ? "Light" : "Dark"}</span>
+      <Icon className={labelled ? "h-4 w-4" : "h-5 w-5"} aria-hidden />
+      {labelled ? next : null}
     </button>
   );
 }

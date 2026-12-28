@@ -7,7 +7,6 @@ import {
   Calendar,
   Home,
   Images,
-  Sparkles,
   Tv,
   Users,
 } from "lucide-react";
@@ -69,28 +68,6 @@ export function ArenaSubNav() {
           })}
         </div>
 
-        {/* Badge Live */}
-        <div
-          style={{
-            display: "none",
-            flexShrink: 0,
-            alignItems: "center",
-            gap: "0.35rem",
-            borderRadius: "999px",
-            border: "1px solid rgba(245,158,11,0.28)",
-            background: "rgba(245,158,11,0.08)",
-            padding: "0.25rem 0.75rem",
-            fontSize: "0.7rem",
-            fontWeight: 700,
-            color: "rgba(245,158,11,0.9)",
-          }}
-          className="sm:!flex"
-        >
-          <Sparkles
-            style={{ width: "0.75rem", height: "0.75rem", animation: "pulse 2s infinite" }}
-          />
-          <span>Plateau Culture</span>
-        </div>
       </div>
     </nav>
   );

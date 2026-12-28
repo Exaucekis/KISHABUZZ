@@ -28,7 +28,7 @@ export default async function AccountMessagesPage() {
   return (
     <section className="account-page min-h-[80vh] px-4 py-24">
       <div className="mx-auto max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ember-text">Espace membre</p>
+        <p className="eyebrow">Espace membre</p>
         <h1 className="mt-3 font-display text-4xl uppercase">Mes messages</h1>
         <p className="mt-3 max-w-xl text-paper-muted">Vos partages Spotlight et les réponses privées de l’équipe KISHA BUZZ.</p>
 
@@ -40,7 +40,7 @@ export default async function AccountMessagesPage() {
                 <img src={image} alt="" className="h-12 w-12 rounded-full object-cover" />
                 <div>
                   <h2 className="font-display text-xl">{artist.name}</h2>
-                  <p className="text-xs uppercase tracking-[0.14em] text-ember-text">{artist.role}</p>
+                  <p className="eyebrow">{artist.role}</p>
                 </div>
               </header>
               <div className="space-y-3 p-5">

@@ -33,7 +33,7 @@ export default async function PaymentStatusPage({ params }: Props) {
 
   return (
     <section className="mx-auto max-w-xl px-4 py-28 md:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ember-text">Paiement</p>
+      <p className="eyebrow">Paiement</p>
       <h1 className="mt-3 font-display text-4xl uppercase">{orderStatusLabel(order.status)}</h1>
       <p className="mt-4 text-paper-muted">
         Commande {order.orderNumber} · {order.event.title}

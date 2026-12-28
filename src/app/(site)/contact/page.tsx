@@ -24,9 +24,10 @@ export default async function ContactPage() {
 
   return (
     <>
-      <section className="border-b border-line bg-ink-2 pt-28 pb-14">
+      <section className="page-head">
         <div className="mx-auto max-w-7xl px-4 md:px-6">
           <SectionHeading
+            as="h1"
             eyebrow="Écrire"
             title={intro?.title || "Contact"}
             description={
@@ -39,8 +40,8 @@ export default async function ContactPage() {
 
       <section className="mx-auto grid max-w-7xl gap-12 px-4 py-16 md:grid-cols-[1fr_1.2fr] md:px-6 md:py-20">
         <aside className="space-y-8">
-          <div className="border border-line bg-ink-2 p-6">
-            <p className="text-xs uppercase tracking-[0.2em] text-paper-muted">Téléphone</p>
+          <div className="rounded-lg border border-line bg-ink-2 p-6">
+            <p className="text-sm font-semibold text-paper-muted">Téléphone</p>
             <a href={telHref} className="mt-3 block font-display text-3xl text-ember-text">
               {phone}
             </a>
@@ -56,22 +57,22 @@ export default async function ContactPage() {
             ) : null}
           </div>
 
-          <div className="border border-line bg-ink-2 p-6">
-            <p className="text-xs uppercase tracking-[0.2em] text-paper-muted">Email</p>
+          <div className="rounded-lg border border-line bg-ink-2 p-6">
+            <p className="text-sm font-semibold text-paper-muted">Email</p>
             <a href={`mailto:${email}`} className="mt-3 block text-lg">
               {email}
             </a>
           </div>
 
           {settings.address ? (
-            <div className="border border-line bg-ink-2 p-6">
-              <p className="text-xs uppercase tracking-[0.2em] text-paper-muted">Adresse</p>
+            <div className="rounded-lg border border-line bg-ink-2 p-6">
+              <p className="text-sm font-semibold text-paper-muted">Adresse</p>
               <p className="mt-3 text-paper-muted whitespace-pre-line">{settings.address}</p>
             </div>
           ) : null}
 
-          <div className="border border-line bg-ink-2 p-6">
-            <p className="text-xs uppercase tracking-[0.2em] text-paper-muted">Newsletter</p>
+          <div className="rounded-lg border border-line bg-ink-2 p-6">
+            <p className="text-sm font-semibold text-paper-muted">Newsletter</p>
             <p className="mt-3 text-sm text-paper-muted">
               Chroniques et actualités, directement dans votre boîte mail.
             </p>
@@ -81,7 +82,7 @@ export default async function ContactPage() {
           </div>
         </aside>
 
-        <div className="border border-line bg-ink-2 p-6 md:p-8">
+        <div className="rounded-lg border border-line bg-ink-2 p-6 md:p-8">
           <h2 className="font-display text-2xl md:text-3xl">Envoyer une demande</h2>
           <p className="mt-2 text-sm text-paper-muted">
             Tous les champs marqués * sont obligatoires.

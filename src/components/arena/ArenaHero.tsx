@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Play, Sparkles } from "lucide-react";
+import { Play } from "lucide-react";
 import { ShareButtons } from "@/components/content/ShareButtons";
 
 const BACKGROUNDS = [
@@ -90,17 +90,12 @@ export function ArenaHero({
       <div className="ac-hero__fade" aria-hidden />
 
       <div className="ac-hero__content relative z-10">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3.5 py-1.5 backdrop-blur-md">
-          <Sparkles className="h-3.5 w-3.5 animate-pulse text-amber-400" />
-          <span className="text-[0.72rem] font-bold uppercase tracking-wider text-amber-300">
-            Arena Culture · Streaming &amp; Média
-          </span>
-        </div>
+        <p className="mb-4 text-sm font-bold text-amber-400">Arena Culture</p>
 
         <h1 className="ac-hero__title">
           <span className="block">{line1}</span>
           <span className="block">{line2}</span>
-          <em className="bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(245,158,11,0.4)]">
+          <em className="text-amber-400">
             {line3}
           </em>
         </h1>
@@ -110,7 +105,7 @@ export function ArenaHero({
         <div className="ac-hero__cta mt-6 flex flex-wrap items-center gap-3">
           <Link
             href={spotlightHref || "/arena-culture/emissions"}
-            className="group inline-flex items-center gap-2.5 rounded-xl border border-amber-400/40 bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 px-6 py-3.5 text-xs font-black uppercase tracking-wider text-black shadow-lg shadow-amber-500/25 transition-all hover:scale-105 hover:shadow-amber-500/40 sm:text-sm"
+            className="group inline-flex items-center gap-2.5 min-h-12 rounded-lg bg-amber-500 px-6 py-3.5 text-base font-bold text-black transition-all"
           >
             <Play className="h-4 w-4 fill-black text-black transition-transform group-hover:scale-110" />
             <span>{ctaLabel || (spotlightTitle ? `Prochain · ${spotlightTitle}` : "Voir les émissions")}</span>
@@ -118,7 +113,7 @@ export function ArenaHero({
           
           <Link
             href="/arena-culture/photos"
-            className="inline-flex items-center justify-center rounded-xl border border-white/20 bg-black/40 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md transition-all hover:border-amber-400/40 hover:bg-white/10 hover:text-amber-300 sm:text-sm"
+            className="inline-flex items-center justify-center rounded-xl border border-white/20 bg-black/40 px-6 py-3.5 text-base font-bold text-white backdrop-blur-md transition-all hover:border-amber-400/40 hover:bg-white/10 hover:text-amber-300"
           >
             Galerie Photos
           </Link>
