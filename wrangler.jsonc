@@ -1,0 +1,57 @@
+/**
+ * Cloudflare Workers — KISHA BUZZ (OpenNext)
+ *
+ * Production : Worker « kishabuzz ». Préproduction : « kishabuzz-staging » (--env staging).
+ * Aucun secret ici. À définir avec `wrangler secret put` : DATABASE_URL, AUTH_SECRET, CRON_SECRET,
+ * RESEND_API_KEY, MAIL_FROM, CINETPAY_API_KEY (et CINETPAY_SITE_ID, WHATSAPP_* si utilisés).
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "account_id": "45609715db28b39f10ec9954c860ed24",
+  "name": "kishabuzz",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "upload_source_maps": true,
+  "observability": { "enabled": true },
+  // Région la plus rapide mesurée vers la base Prisma Postgres (Virginie, devant Paris et le placement par défaut).
+  "placement": { "region": "aws:us-east-1" },
+  // www est l'adresse principale ; kisha-buzz.com y redirige (worker.ts).
+  "routes": [
+    { "pattern": "www.kisha-buzz.com", "custom_domain": true },
+    { "pattern": "kisha-buzz.com", "custom_domain": true }
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "kishabuzz" }],
+  "images": { "binding": "IMAGES" },
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  "r2_buckets": [{ "binding": "MEDIA_BUCKET", "bucket_name": "kishabuzz-media" }],
+  // Mêmes horaires (UTC) que les anciens crons Vercel ; voir worker.ts.
+  "triggers": { "crons": ["0 5 * * *", "15 5 * * *"] },
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://www.kisha-buzz.com",
+    "AUTH_URL": "https://www.kisha-buzz.com",
+    "AUTH_TRUST_HOST": "true"
+  },
+  "env": {
+    "staging": {
+      "name": "kishabuzz-staging",
+      "routes": [],
+      "workers_dev": true,
+      "preview_urls": false,
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "kishabuzz-staging" }],
+      "images": { "binding": "IMAGES" },
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      "r2_buckets": [{ "binding": "MEDIA_BUCKET", "bucket_name": "kishabuzz-media-staging" }],
+      "triggers": { "crons": [] },
+      "observability": { "enabled": true },
+      "vars": {
+        "NEXT_PUBLIC_SITE_URL": "https://kishabuzz-staging.smartcongo001.workers.dev",
+        "AUTH_URL": "https://kishabuzz-staging.smartcongo001.workers.dev",
+        "AUTH_TRUST_HOST": "true"
+      }
+    }
+  }
+}

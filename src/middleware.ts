@@ -1,8 +1,12 @@
+import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { authConfig } from "@/lib/auth.config";
 import { canAccessAdmin, canManageUsers } from "@/lib/roles";
 
-export const proxy = auth((request) => {
+// `middleware.ts` (Edge) et non `proxy.ts` (Node) : OpenNext ne gère le second qu'à titre expérimental.
+const { auth } = NextAuth(authConfig);
+
+export default auth((request) => {
   const { pathname } = request.nextUrl;
   const role = typeof request.auth?.user?.role === "string" ? request.auth.user.role : null;
 

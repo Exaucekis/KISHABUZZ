@@ -18,6 +18,8 @@ export function isDirectVideo(url: string) {
   if (VIDEO_EXT.test(url)) return true;
   if (url.startsWith("/arena/videos/") || url.startsWith("/uploads/media/")) return true;
   if (url.startsWith("/uploads/") && /\/(media|videos)\//.test(url)) return true;
+  // Fichiers R2 : /media/<dossier>/<nom> (voir src/app/media/[...key]/route.ts).
+  if (/^(https?:\/\/[^/]+)?\/media\/(media|videos)\//.test(url)) return true;
   if (/blob\.vercel-storage\.com|vercel-storage\.com/.test(url) && /\/(media|videos)\//.test(url)) {
     return true;
   }
@@ -41,6 +43,7 @@ export function isDirectImage(url: string) {
   if (url.startsWith("data:image/")) return true;
   if (IMAGE_EXT.test(url)) return true;
   if (url.includes("blob.vercel-storage.com")) return !VIDEO_EXT.test(url);
+  if (/^(https?:\/\/[^/]+)?\/media\//.test(url)) return !VIDEO_EXT.test(url);
   if (url.startsWith("/uploads/") || url.startsWith("/brand/") || url.startsWith("/arena/")) {
     return !VIDEO_EXT.test(url);
   }

@@ -6,7 +6,7 @@ Plateforme média professionnelle — chroniques, publications, portfolio et **A
 
 - Next.js 16 (App Router) + React 19 + TypeScript
 - Tailwind CSS 4
-- Prisma + **PostgreSQL** (obligatoire pour Vercel)
+- Prisma + **PostgreSQL** (Prisma Postgres en production)
 - Auth.js (NextAuth v5) pour le back-office
 - Zod pour la validation
 
@@ -58,79 +58,16 @@ Identifiants seed : `ADMIN_EMAIL` / `ADMIN_PASSWORD` (voir `.env.example`).
 
 ---
 
-## Déploiement Vercel (complet)
-
-### Prérequis
-
-1. Compte [Vercel](https://vercel.com) relié à GitHub `Exaucekis/KISHABUZZ`
-2. Une base **PostgreSQL** (recommandé : [Neon](https://neon.tech), Vercel Postgres, Supabase ou Prisma Postgres)
-
-### Étape A — Base PostgreSQL (Neon)
-
-1. Créez un projet Neon
-2. Copiez :
-   - **Pooled connection string** → `DATABASE_URL` (ajoutez `&connection_limit=1` si besoin)
-   - **Direct connection string** → `DIRECT_URL`
-
-Exemple :
-
-```env
-DATABASE_URL="postgresql://user:pass@ep-xxx-pooler.region.aws.neon.tech/neondb?sslmode=require&pgbouncer=true&connection_limit=1"
-DIRECT_URL="postgresql://user:pass@ep-xxx.region.aws.neon.tech/neondb?sslmode=require"
-```
-
-### Étape B — Projet Vercel
-
-1. **Add New Project** → importer `Exaucekis/KISHABUZZ`
-2. Framework : **Next.js** (auto)
-3. Root Directory : `.`
-4. Build Command : `npm run build` (déjà configuré : `prisma generate` + `migrate deploy` + `next build`)
-5. Node.js : **20.x**
-
-### Étape C — Variables d’environnement Vercel
-
-Dans **Settings → Environment Variables** (Production + Preview) :
-
-| Variable | Exemple / note |
-|----------|----------------|
-| `DATABASE_URL` | URL pooled Neon |
-| `DIRECT_URL` | URL direct Neon |
-| `AUTH_SECRET` | `openssl rand -base64 32` |
-| `AUTH_URL` | `https://votre-projet.vercel.app` |
-| `AUTH_TRUST_HOST` | `true` |
-| `NEXT_PUBLIC_SITE_URL` | `https://votre-projet.vercel.app` |
-| `ADMIN_EMAIL` | email admin (pour seed) |
-| `ADMIN_PASSWORD` | mot de passe fort |
-
-### Étape D — Deploy + seed
-
-1. Cliquez **Deploy**
-2. Après le premier déploiement réussi, peupler la base :
+## Déploiement (Cloudflare Workers)
 
 ```bash
-# depuis votre machine, avec les URL prod dans .env.production.local
-npx dotenv -e .env.production.local -- npm run db:seed
+npm run cf:build
+npm run cf:deploy:staging   # version de test
+npm run cf:deploy           # www.kisha-buzz.com
 ```
 
-Ou via Vercel CLI :
-
-```bash
-npx vercel env pull .env.production.local
-npx dotenv -e .env.production.local -- npm run db:seed
-npx dotenv -e .env.production.local -- npx tsx prisma/seed-terminusboy.ts
-npx dotenv -e .env.production.local -- npx tsx prisma/seed-arena-albums.ts
-npx dotenv -e .env.production.local -- npx tsx prisma/seed-kishabuzz-video.ts
-npx dotenv -e .env.production.local -- npx tsx prisma/seed-gaz-mawete-album.ts
-npx dotenv -e .env.production.local -- npx tsx prisma/seed-innoss-b-album.ts
-```
-
-Les médias dans `/public` (affiches, albums, vidéo Kishabuzz) sont déployés avec le site.
-
-### Étape E — Domaine custom (optionnel)
-
-1. Vercel → Domains → ajoutez `kishabuzz.com` (ou autre)
-2. Mettez à jour `AUTH_URL` et `NEXT_PUBLIC_SITE_URL` vers ce domaine
-3. Redeploy
+Les migrations de base se lancent à part : `npm run db:migrate`.
+Architecture, secrets, DNS et données : [docs/migration/README.md](docs/migration/README.md).
 
 ---
 
@@ -149,7 +86,7 @@ WhatsApp n’apparaît que si `whatsappEnabled` est activé.
 | Script | Description |
 |--------|-------------|
 | `npm run dev` | Dev local |
-| `npm run build` | Build Vercel / prod (migrate + Next) |
+| `npm run build` | Build Next local (la production utilise `cf:build`) |
 | `npm run start` | Serveur prod |
 | `npm run db:setup` | Migrate + seed |
 | `npm run db:seed` | Seed admin / contenus de base |
@@ -157,7 +94,7 @@ WhatsApp n’apparaît que si `whatsappEnabled` est activé.
 
 ## Fichiers utiles
 
-- `vercel.json` — config déploiement
+- `wrangler.jsonc`, `worker.ts` — config déploiement
 - `docker-compose.yml` — Postgres local
 - `prisma/migrations/` — schéma PostgreSQL
 - `.env.example` — modèle des variables

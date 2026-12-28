@@ -1,9 +1,10 @@
-import { put } from "@vercel/blob";
 import { createWriteStream } from "fs";
 import { mkdir } from "fs/promises";
 import path from "path";
 import { Readable } from "stream";
 import { pipeline } from "stream/promises";
+import { getMediaBucket } from "@/lib/media-bucket";
+import { absoluteUrl } from "@/lib/utils";
 
 export const IMAGE_MAX = 4 * 1024 * 1024;
 export const VIDEO_MAX = 80 * 1024 * 1024;
@@ -62,6 +63,11 @@ function extensionFor(type: string, filename: string) {
   return ".mp4";
 }
 
+export function newUploadKey(folderRaw: string, type: string, filename: string) {
+  const folder = sanitizeUploadFolder(folderRaw);
+  return `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}${extensionFor(type, filename)}`;
+}
+
 export function inspectUploadFile(file: File): StoredUpload & { kind?: "IMAGE" | "VIDEO" } {
   if (!(file instanceof File) || file.size === 0) {
     return { ok: false, message: "Choisissez un fichier." };
@@ -94,32 +100,24 @@ export async function persistAdminFile(file: File, folderRaw = "media"): Promise
   if (!inspected.ok || !inspected.kind) return inspected;
 
   const folder = sanitizeUploadFolder(folderRaw);
-  const ext = extensionFor(file.type, file.name);
-  const filename = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`;
+  const filename = newUploadKey(folder, file.type, file.name);
 
-  if (process.env.BLOB_READ_WRITE_TOKEN || process.env.VERCEL) {
+  const bucket = getMediaBucket();
+  if (bucket) {
     try {
-      const blob = await put(filename, file, {
-        access: "public",
-        ...(process.env.BLOB_READ_WRITE_TOKEN
-          ? { token: process.env.BLOB_READ_WRITE_TOKEN }
-          : {}),
+      await bucket.put(filename, await file.arrayBuffer(), {
+        httpMetadata: { contentType: file.type },
       });
       return {
         ok: true,
-        url: blob.url,
+        url: absoluteUrl(`/media/${filename}`),
         message: "Fichier envoyé.",
         kind: inspected.kind,
         folder,
       };
     } catch (error) {
-      console.error("[upload] blob", error instanceof Error ? error.message : error);
-      return {
-        ok: false,
-        message: process.env.VERCEL
-          ? "Échec de l’envoi vers Vercel Blob. Vérifiez que le store est Public et que BLOB_READ_WRITE_TOKEN est défini."
-          : "Échec de l’envoi vers Vercel Blob.",
-      };
+      console.error("[upload] r2", error instanceof Error ? error.message : error);
+      return { ok: false, message: "Échec de l’envoi vers le stockage R2." };
     }
   }
 
