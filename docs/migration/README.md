@@ -42,6 +42,9 @@ exécuter `npm run db:migrate` avant, si nécessaire.
 Secrets (`wrangler secret put <NOM>`) : `DATABASE_URL`, `AUTH_SECRET`,
 `CRON_SECRET`, `RESEND_API_KEY`. En local, ils vont dans `.dev.vars` (ignoré par git).
 
+`vercel.json` ne sert plus qu'à empêcher Vercel de publier ce dépôt. Il peut être supprimé
+une fois le dépôt déconnecté du projet Vercel.
+
 ## Données
 
 - 94 fichiers copiés vers R2, contrôlés par taille et empreinte MD5.
