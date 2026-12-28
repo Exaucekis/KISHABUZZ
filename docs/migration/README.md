@@ -12,7 +12,8 @@ Domaine basculé le 27/12/2026. Adresse principale : `https://www.kisha-buzz.com
 | Tâches planifiées | Vercel Cron | Crons du Worker (5 h 00 et 5 h 15 UTC) |
 | DNS | Vercel | Cloudflare |
 | Base de données | Prisma Postgres | inchangée |
-| Messagerie | Hostinger | inchangée |
+| Réception des e-mails | Hostinger | Cloudflare Email Routing (redirection) |
+| Envoi des e-mails du site | non configuré pour ce domaine | Resend |
 | Registraire | Vercel | inchangé |
 
 **Attention :** le Worker de test utilise la vraie base de données.
@@ -40,7 +41,7 @@ Les migrations de base ne sont pas lancées par la publication :
 exécuter `npm run db:migrate` avant, si nécessaire.
 
 Secrets (`wrangler secret put <NOM>`) : `DATABASE_URL`, `AUTH_SECRET`,
-`CRON_SECRET`, `RESEND_API_KEY`. En local, ils vont dans `.dev.vars` (ignoré par git).
+`CRON_SECRET`, `RESEND_API_KEY`, `MAIL_FROM`. En local, ils vont dans `.dev.vars` (ignoré par git).
 
 Le dépôt est déconnecté du projet Vercel depuis le 28/12/2026. `vercel.json` empêche
 une publication en double s'il y était reconnecté un jour.
@@ -54,11 +55,17 @@ une publication en double s'il y était reconnecté un jour.
 
 ## DNS
 
-`kisha-buzz.com.zone` contient les enregistrements de messagerie importés dans Cloudflare.
-Ils doivent rester en « DNS only ». `www` et l'apex sont gérés par les domaines du Worker.
+- `www` et l'apex sont gérés par les domaines du Worker.
+- Réception : MX et SPF de Cloudflare Email Routing depuis le 29/12/2026. Hostinger refusait
+  les messages du domaine (« Relay access denied »).
+- Envoi : Resend, expéditeur `contact@kisha-buzz.com`, enregistrements dans
+  `kisha-buzz.com-resend.zone` (« DNS only »).
+- `kisha-buzz.com.zone` est l'import initial : ses MX et son SPF Hostinger ne sont plus utilisés.
+
+Si une adresse a été refusée une fois, Resend la bloque ensuite (« suppressed »).
+La retirer dans https://resend.com/emails/suppressions.
 
 ## Reste à faire
 
-- Tester un envoi d'e-mail réel (Resend, `MAIL_FROM` non configuré).
 - Configurer CinetPay (clé et identifiant de site).
 - Transférer le domaine hors de Vercel (expiration : 18/08/2027).
