@@ -24,7 +24,7 @@ const PUBLIC_PATHS = [
 ];
 
 /** Seuls paramètres lus par ces pages. Tout autre (utm_*, fbclid…) est retiré avant le rendu. */
-const PAGE_PARAMS = ["annee", "categorie", "saison", "spotlight", "type", "video"];
+const PAGE_PARAMS = ["annee", "categorie", "mois", "page", "saison", "spotlight", "type", "video"];
 /** Paramètres qui changent la page selon le visiteur ou en trop de variantes : pas de copie. */
 const BYPASS_PARAMS = ["callbackUrl", "error", "preview", "q"];
 /** En-têtes de navigation Next.js dont dépend la réponse : ils font tous partie de la clé. */

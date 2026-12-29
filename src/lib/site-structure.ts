@@ -32,8 +32,8 @@ export const SITE_ARENA = {
 
 export const SITE_SEARCH = { href: "/recherche", label: "Recherche", icon: Search } as const;
 
-/** Actualités : chroniques et publications, au même endroit que « Tout voir » sur l’accueil. */
-export const SITE_NEWS = { href: "/publications", label: "Actualités", icon: Newspaper } as const;
+/** Articles : publications et chroniques réunies. L’adresse /publications reste celle déjà partagée. */
+export const SITE_NEWS = { href: "/publications", label: "Articles", icon: Newspaper } as const;
 
 /** En-tête : ce que le public vient voir d’abord. Contact est porté par le bouton « Collaborer ». */
 export const SITE_NAV_HEADER = [
@@ -71,7 +71,7 @@ export const ARENA_NAV = [
 export const ARENA_ADMIN_LINKS = [
   { href: "/admin/arena", label: "Page Arena", hint: "Textes de l’accueil Arena" },
   { href: "/admin/arena/prochain-invite", label: "Prochain invité", hint: "Affiche d’accueil, après la fiche" },
-  { href: "/admin/arena/emissions", label: "Émissions", hint: "Invité, thème, vidéo, miniature" },
+  { href: "/admin/arena/emissions", label: "Émissions", hint: "Date, synthèse, affiche, photos, vidéo" },
   { href: "/admin/arena/guests", label: "Fiches invités", hint: "Nom, portrait et bio — étape 1" },
   { href: "/admin/arena/albums", label: "Galerie", hint: "Albums photos, un par invité" },
   { href: "/admin/arena/archives", label: "Archives", hint: "Anciennes émissions" },

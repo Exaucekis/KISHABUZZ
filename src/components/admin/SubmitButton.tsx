@@ -8,6 +8,7 @@ export function SubmitButton({
   className = "",
   pendingLabel = "Enregistrement…",
   disabled = false,
+  busy = false,
   name,
   value,
 }: {
@@ -16,10 +17,13 @@ export function SubmitButton({
   className?: string;
   pendingLabel?: string;
   disabled?: boolean;
+  /** Pour un formulaire envoyé sans `action` : useFormStatus ne voit pas l’envoi. */
+  busy?: boolean;
   name?: string;
   value?: string;
 }) {
-  const { pending } = useFormStatus();
+  const status = useFormStatus();
+  const pending = status.pending || busy;
   const variantClass =
     variant === "danger"
       ? "admin-btn-danger"

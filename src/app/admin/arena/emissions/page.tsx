@@ -3,6 +3,7 @@ import { ArenaAdminNav } from "@/components/admin/ArenaAdminNav";
 import { AdminPageIntro } from "@/components/admin/AdminHint";
 import { ArenaShowForm } from "@/components/admin/ArenaShowForm";
 import { ArenaShowsTable } from "@/components/admin/ArenaShowsTable";
+import { calendarDayKey } from "@/lib/event-schedule";
 import { prisma } from "@/lib/prisma";
 import { videoPoster } from "@/lib/media";
 
@@ -34,7 +35,7 @@ export default async function AdminArenaShowsPage() {
     <div>
       <AdminPageIntro
         title="Émissions"
-        hint="Nom de l’invité, thème, vidéo et miniature. Publier ici met la vidéo en ligne tout de suite sur Émissions."
+        hint="Invité, date, synthèse, affiche, trois photos et vidéo. Publier ici met l’émission en ligne tout de suite."
         actions={
           <Link href="/arena-culture/emissions" className="admin-btn admin-btn-ghost" target="_blank" rel="noreferrer">
             Voir la page
@@ -44,7 +45,7 @@ export default async function AdminArenaShowsPage() {
       <ArenaAdminNav current="/admin/arena/emissions" />
 
       <div className="mb-8">
-        <ArenaShowForm guests={guests} domains={domains} />
+        <ArenaShowForm key={shows.length} today={calendarDayKey(new Date())} guests={guests} domains={domains} />
       </div>
 
       <section className="space-y-4">
@@ -86,7 +87,7 @@ export default async function AdminArenaShowsPage() {
                       </Link>
                       {show.videoUrl ? (
                         <a
-                          href="/arena-culture/emissions"
+                          href={`/arena-culture/emissions/${show.slug}`}
                           className="admin-btn admin-btn-ghost text-xs"
                           target="_blank"
                           rel="noreferrer"
