@@ -9,6 +9,7 @@ import {
   type AdminActionState,
 } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
+import { missingCategories } from "@/lib/suggested-categories";
 import { createSlug } from "@/lib/utils";
 
 const categorySchema = z.object({
@@ -52,6 +53,20 @@ export async function saveCategory(
 
   revalidatePath("/admin/categories");
   return { ok: true, message: "Catégorie enregistrée." };
+}
+
+/** Crée en une fois les rubriques prévues qui n'existent pas encore. */
+export async function addSuggestedCategories() {
+  await requireAdmin();
+  const existing = await prisma.category.findMany({ select: { name: true, slug: true } });
+  const missing = missingCategories(existing);
+  if (missing.length) {
+    await prisma.category.createMany({
+      data: missing.map((name) => ({ name, slug: createSlug(name), type: "publication" })),
+      skipDuplicates: true,
+    });
+  }
+  revalidatePath("/admin/categories");
 }
 
 export async function deleteCategory(formData: FormData) {

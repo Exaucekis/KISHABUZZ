@@ -68,7 +68,7 @@ export function ArticleForm({
             <option value="CHRONIQUE">Chronique</option>
             <option value="ANALYSIS">Analyse</option>
           </select>
-          <AdminHint>Publication → /publications. Chronique → /chroniques. Analyse → publications.</AdminHint>
+          <AdminHint>Tous paraissent dans la rubrique Articles. Une chronique garde son adresse /chroniques.</AdminHint>
         </div>
         <div className="admin-field">
           <label htmlFor="status">Statut</label>

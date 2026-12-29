@@ -62,7 +62,7 @@ export function ArticleDetail({
             <PreviewBanner status={article.status} editHref={articleEditPath(article.id)} />
           ) : null}
           <p className="mb-3 eyebrow">
-            {isChronique ? "Chronique" : article.category?.name || "Publication"}
+            {isChronique ? "Chronique" : article.category?.name || "Article"}
           </p>
           <h1 className="font-display break-words text-3xl leading-[1.08] md:text-5xl">
             {article.title}
@@ -149,8 +149,8 @@ export function ArticleDetail({
               ))}
             </div>
             <p className="mt-8">
-              <Link href={isChronique ? "/chroniques" : "/publications"} className="inline-flex min-h-11 items-center font-semibold text-ember-text">
-                {isChronique ? "← Toutes les chroniques" : "← Toutes les publications"}
+              <Link href="/publications" className="inline-flex min-h-11 items-center font-semibold text-ember-text">
+                ← Tous les articles
               </Link>
             </p>
           </div>

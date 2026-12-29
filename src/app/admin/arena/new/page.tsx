@@ -1,6 +1,7 @@
 import { ArenaShowForm } from "@/components/admin/ArenaShowForm";
 import { ArenaAdminNav } from "@/components/admin/ArenaAdminNav";
 import { AdminPageIntro } from "@/components/admin/AdminHint";
+import { calendarDayKey } from "@/lib/event-schedule";
 import { prisma } from "@/lib/prisma";
 
 export const metadata = { title: "Nouvelle émission" };
@@ -22,10 +23,10 @@ export default async function NewArenaShowPage() {
     <div>
       <AdminPageIntro
         title="Nouvelle émission"
-        hint="Nom de l’invité, thème, vidéo et miniature. L’émission est lancée tout de suite sur la page publique."
+        hint="Invité, date, synthèse, affiche, trois photos et vidéo. L’émission paraît tout de suite sur la page publique."
       />
       <ArenaAdminNav current="/admin/arena/emissions" />
-      <ArenaShowForm guests={guests} domains={domains} />
+      <ArenaShowForm today={calendarDayKey(new Date())} guests={guests} domains={domains} />
     </div>
   );
 }

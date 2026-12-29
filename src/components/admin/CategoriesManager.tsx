@@ -1,11 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import { deleteCategory, saveCategory } from "@/actions/admin/categories";
+import { addSuggestedCategories, deleteCategory, saveCategory } from "@/actions/admin/categories";
 import { AdminHint } from "@/components/admin/AdminHint";
 import { SaveResultFromState } from "@/components/admin/SaveResultDialog";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import type { AdminActionState } from "@/lib/admin";
+import { missingCategories } from "@/lib/suggested-categories";
 
 type Category = {
   id: string;
@@ -51,6 +52,7 @@ function CategoryForm({ category }: { category?: Category }) {
 }
 
 export function CategoriesManager({ categories }: { categories: Category[] }) {
+  const missing = missingCategories(categories);
   return (
     <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
       <div>
@@ -58,6 +60,15 @@ export function CategoriesManager({ categories }: { categories: Category[] }) {
           Nouvelle catégorie
         </h2>
         <CategoryForm />
+        {missing.length ? (
+          <form action={addSuggestedCategories} className="admin-card mt-4">
+            <p className="text-sm font-semibold">Catégories proposées</p>
+            <p className="mb-3 mt-1 text-sm text-[#9aa3b5]">
+              Pas encore créées : {missing.join(", ")}. Vous pourrez les renommer ou les supprimer.
+            </p>
+            <SubmitButton variant="ghost">Les ajouter</SubmitButton>
+          </form>
+        ) : null}
       </div>
       <div className="space-y-3">
         {categories.map((c) => (

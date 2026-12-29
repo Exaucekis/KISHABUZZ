@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState, type FormEvent } from "react";
 import Link from "next/link";
 import { archiveArenaShow, deleteArenaShow, saveArenaShow } from "@/actions/admin/arena";
 import { AdminConfirmForm } from "@/components/admin/AdminConfirmForm";
@@ -9,6 +9,7 @@ import { MediaField } from "@/components/admin/MediaField";
 import { AdminHint } from "@/components/admin/AdminHint";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import type { AdminActionState } from "@/lib/admin";
+import { SHOW_PHOTO_COUNT, SHOW_SUMMARY_MAX } from "@/lib/arena-show";
 
 type Guest = { id: string; name: string; profession: string };
 type DomainOption = { id: string; name: string };
@@ -25,6 +26,7 @@ type Show = {
   venueName: string;
   eventId: string | null;
   description: string;
+  airDate: Date | null;
   guests: { guestId: string }[];
 };
 type ExtraVideo = { id: string; title: string; url: string; thumbnail: string; description: string };
@@ -36,28 +38,38 @@ export function ArenaShowForm({
   guests,
   domains = [],
   extraVideos = [],
+  photos = [],
+  today,
 }: {
   show?: Show;
   guests: Guest[];
   domains?: DomainOption[];
   extraVideos?: ExtraVideo[];
+  photos?: string[];
+  /** Jour en cours (AAAA-MM-JJ) : une émission à venir s’annonce dans Prochain invité. */
+  today: string;
 }) {
-  const [state, action] = useActionState(saveArenaShow, initial);
+  const [state, action, pending] = useActionState(saveArenaShow, initial);
   const primary = guests.find((guest) => guest.id === show?.guests[0]?.guestId);
   const guestName = primary?.name || "";
   const domain = show?.theme || primary?.profession || "";
 
+  // Envoi sans `action` : React viderait le formulaire, et les fichiers déjà envoyés, à la moindre erreur.
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => action(formData));
+  }
+
   return (
     <div className="space-y-4">
-      <form action={action} className="admin-card space-y-1">
+      <form onSubmit={onSubmit} className="admin-card space-y-1">
         {show?.id ? <input type="hidden" name="id" value={show.id} /> : null}
-        <input type="hidden" name="poster" value={show?.poster || ""} />
         <input type="hidden" name="status" value={show?.status === "ARCHIVED" ? "ARCHIVED" : "PUBLISHED"} />
         {show?.number ? <input type="hidden" name="number" value={show.number} /> : null}
         {show?.seasonId ? <input type="hidden" name="seasonId" value={show.seasonId} /> : null}
         <input type="hidden" name="venueName" value={show?.venueName || ""} />
         {show?.eventId ? <input type="hidden" name="eventId" value={show.eventId} /> : null}
-        <input type="hidden" name="description" value={show?.description || ""} />
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="md:col-span-2">
@@ -65,9 +77,9 @@ export function ArenaShowForm({
               {show?.id ? "Modifier l’émission" : "Nouvelle émission"}
             </p>
             <p className="mt-1 text-sm text-[#9aa3b5]">
-              Ici seulement : nom de l’invité, thème, vidéo, miniature. Pas d’affiche, ni date,
-              ni heure — c’est lancé tout de suite. Le prochain invité et la une se gèrent dans
-              leurs onglets.
+              Pour une émission déjà passée : invité, date, synthèse, affiche, trois photos et
+              vidéo. La plus récente prend la une ; une plus ancienne rejoint directement les
+              émissions précédentes. Un invité à venir s’annonce dans l’onglet Prochain invité.
             </p>
           </div>
 
@@ -117,7 +129,71 @@ export function ArenaShowForm({
                   <option key={value} value={value} />
                 ))}
             </datalist>
-            <AdminHint>Le thème s’affiche sous le nom, sur la page Émissions.</AdminHint>
+            <AdminHint>Le thème s’affiche sous le nom, sur la fiche de l’émission.</AdminHint>
+          </div>
+
+          <div className="admin-field">
+            <label htmlFor="airDate">Date de diffusion</label>
+            <input
+              id="airDate"
+              name="airDate"
+              type="date"
+              required
+              max={today}
+              defaultValue={show?.airDate ? show.airDate.toISOString().slice(0, 10) : ""}
+            />
+            <AdminHint>Le jour du passage de l’invité. Le public peut chercher par date.</AdminHint>
+          </div>
+
+          <div className="admin-field md:col-span-2">
+            <label htmlFor="description">Courte synthèse</label>
+            <textarea
+              id="description"
+              name="description"
+              required
+              rows={4}
+              maxLength={SHOW_SUMMARY_MAX}
+              defaultValue={show?.description || ""}
+              placeholder="En quelques phrases : le parcours de l’invité, les sujets abordés, le moment fort…"
+            />
+            <AdminHint>Deux à cinq phrases suffisent.</AdminHint>
+          </div>
+
+          <div className="admin-card md:col-span-2 space-y-4 border-amber-400/25 bg-amber-400/5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-200">
+                Les 4 images de l’émission
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-[#c5ccd8]">
+                L’affiche officielle et {SHOW_PHOTO_COUNT} photos du déroulement, toutes différentes.
+                Elles sont obligatoires pour publier.
+              </p>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <MediaField
+                name="poster"
+                label="1. Affiche officielle"
+                defaultValue={show?.poster || ""}
+                kind="image"
+                folder="media"
+                className="admin-field"
+                required
+                hint="Elle illustre l’émission dans la liste."
+              />
+              {Array.from({ length: SHOW_PHOTO_COUNT }, (_, index) => (
+                <MediaField
+                  key={index}
+                  name={`photo${index + 1}`}
+                  label={`${index + 2}. Photo du déroulement`}
+                  defaultValue={photos[index] || ""}
+                  kind="image"
+                  folder="media"
+                  className="admin-field"
+                  required
+                  hint="Une photo prise pendant l’émission."
+                />
+              ))}
+            </div>
           </div>
 
           <div className="admin-card md:col-span-2 space-y-4 border-amber-400/25 bg-amber-400/5">
@@ -149,7 +225,7 @@ export function ArenaShowForm({
               kind="image"
               folder="media"
               dropzone
-              hint="Image avant lecture, sur la page Émissions. Ce n’est pas l’affiche du prochain invité."
+              hint="Image avant lecture. Laissez vide pour un lien YouTube : la sienne est reprise."
               persist={
                 show?.id ? { target: "arenaShow", id: show.id, field: "videoThumbnail" } : undefined
               }
@@ -158,10 +234,10 @@ export function ArenaShowForm({
         </div>
 
         {!state.ok && state.message ? (
-          <p className="text-sm text-red-300">{state.message}</p>
+          <p className="text-sm text-red-300" role="alert">{state.message}</p>
         ) : null}
         <div className="flex flex-wrap gap-2 pt-3">
-          <SubmitButton>{show ? "Mettre à jour" : "Publier l’émission"}</SubmitButton>
+          <SubmitButton busy={pending}>{show ? "Mettre à jour" : "Publier l’émission"}</SubmitButton>
           {show ? (
             <Link href="/admin/arena/emissions" className="admin-btn admin-btn-ghost">
               Toutes les émissions

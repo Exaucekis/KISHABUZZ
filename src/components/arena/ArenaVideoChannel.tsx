@@ -29,7 +29,10 @@ export function ArenaVideoChannel({
   if (!activeVideo) return null;
 
   return (
-    <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]" aria-label="Lecteur et playlist de l’émission">
+    <section
+      className={videos.length > 1 ? "grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]" : ""}
+      aria-label="Vidéo de l’émission"
+    >
       <div>
         <VideoEmbed
           key={activeVideo.id}
@@ -47,35 +50,37 @@ export function ArenaVideoChannel({
         </div>
       </div>
 
-      <aside className="rounded-xl border border-line bg-ink-2 p-3" aria-label="Playlist">
-        <div className="mb-3 flex items-center gap-2 px-1 text-sm font-semibold">
-          <ListVideo className="h-4 w-4 text-arena-accent" />
-          Playlist · {videos.length} vidéo{videos.length > 1 ? "s" : ""}
-        </div>
-        <ol className="space-y-2">
-          {videos.map((video, index) => {
-            const active = video.id === activeVideo.id;
-            return (
-              <li key={video.id}>
-                <button
-                  type="button"
-                  onClick={() => setActiveId(video.id)}
-                  aria-current={active ? "true" : undefined}
-                  className={`flex w-full items-center gap-3 rounded-lg p-2 text-left transition ${active ? "bg-arena-accent/15 ring-1 ring-arena-accent/45" : "hover:bg-ink-3"}`}
-                >
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/20 text-xs font-bold text-paper-muted">
-                    {active ? <Play className="h-3.5 w-3.5 fill-current text-arena-accent" /> : index + 1}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold">{video.title}</span>
-                    <span className="block truncate text-xs text-paper-muted">{active ? "Lecture en cours" : "Lire cette vidéo"}</span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </aside>
+      {videos.length > 1 ? (
+        <aside className="rounded-xl border border-line bg-ink-2 p-3" aria-label="Playlist">
+          <div className="mb-3 flex items-center gap-2 px-1 text-sm font-semibold">
+            <ListVideo className="h-4 w-4 text-arena-accent" />
+            Playlist · {videos.length} vidéo{videos.length > 1 ? "s" : ""}
+          </div>
+          <ol className="space-y-2">
+            {videos.map((video, index) => {
+              const active = video.id === activeVideo.id;
+              return (
+                <li key={video.id}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveId(video.id)}
+                    aria-current={active ? "true" : undefined}
+                    className={`flex w-full items-center gap-3 rounded-lg p-2 text-left transition ${active ? "bg-arena-accent/15 ring-1 ring-arena-accent/45" : "hover:bg-ink-3"}`}
+                  >
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/20 text-xs font-bold text-paper-muted">
+                      {active ? <Play className="h-3.5 w-3.5 fill-current text-arena-accent" /> : index + 1}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold">{video.title}</span>
+                      <span className="block truncate text-xs text-paper-muted">{active ? "Lecture en cours" : "Lire cette vidéo"}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </aside>
+      ) : null}
     </section>
   );
 }

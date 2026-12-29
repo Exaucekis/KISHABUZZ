@@ -16,16 +16,24 @@ import {
 import { prisma } from "@/lib/prisma";
 import { createSlug } from "@/lib/utils";
 import { snapshotArenaMedia, snapshotShowForArchive } from "@/lib/arena-archive";
+import { calendarDayKey, formatEventClock } from "@/lib/event-schedule";
+import {
+  isFutureShowDate,
+  resolveShowStatus,
+  showPhotoIssue,
+  SHOW_PHOTO_COUNT,
+  SHOW_SUMMARY_MAX,
+} from "@/lib/arena-show";
+import { findShowPhotoIssue, saveShowPhotos } from "@/lib/arena-show-media";
 import { queueArenaAlert } from "@/lib/arena-alert-dispatch";
 import { applyArenaSpotlight } from "@/lib/arena-spotlight";
-import { formatEventClock } from "@/lib/event-schedule";
 import { videoPoster } from "@/lib/media";
 
 const showSchema = z.object({
   title: z.string().min(2).max(220),
   number: z.number().int().min(1),
   theme: z.string().max(220).optional().default(""),
-  description: z.string().optional().default(""),
+  description: z.string().max(SHOW_SUMMARY_MAX).optional().default(""),
   airDate: z.date().nullable().optional(),
   airTime: z.string().max(40).optional().default(""),
   venueName: z.string().max(220).optional().default(""),
@@ -93,6 +101,28 @@ export async function saveArenaShow(
   if (!guestName && !formString(formData, "title")) {
     return { ok: false, message: "Indiquez le nom de l’invité." };
   }
+  const chosenDate = formDate(formData, "airDate");
+  if (!chosenDate) {
+    return { ok: false, message: "Indiquez la date de diffusion." };
+  }
+  if (isFutureShowDate(chosenDate)) {
+    return {
+      ok: false,
+      message: "Cette date n’est pas encore passée. Pour annoncer un invité, utilisez l’onglet Prochain invité.",
+    };
+  }
+  const summary = formString(formData, "description");
+  if (!summary) {
+    return { ok: false, message: "Écrivez une courte synthèse de l’émission." };
+  }
+  if (summary.length > SHOW_SUMMARY_MAX) {
+    return { ok: false, message: `La synthèse est trop longue (${SHOW_SUMMARY_MAX} caractères au maximum).` };
+  }
+  const photoUrls = Array.from({ length: SHOW_PHOTO_COUNT }, (_, index) =>
+    formString(formData, `photo${index + 1}`)
+  );
+  const photoIssue = showPhotoIssue(formString(formData, "poster"), photoUrls);
+  if (photoIssue) return { ok: false, message: photoIssue };
 
   const selectedGuestIds = Array.from(
     new Set(formData.getAll("guestIds").map(String).filter(Boolean))
@@ -109,7 +139,7 @@ export async function saveArenaShow(
     title,
     number,
     theme: domain,
-    description: formString(formData, "description"),
+    description: summary,
     venueName: formString(formData, "venueName"),
     eventId: formOptionalId(formData, "eventId"),
     poster: formString(formData, "poster"),
@@ -131,14 +161,13 @@ export async function saveArenaShow(
   }
 
   const data = parsed.data;
-  const slug = await uniqueShowSlug(`${data.title}-${data.number}`, id || undefined);
-  const hasVideo = Boolean(String(data.videoUrl || "").trim());
-  const status = hasVideo && data.status === "SCHEDULED" ? "PUBLISHED" : data.status;
   const previous = id
     ? await prisma.arenaShow.findUnique({
         where: { id },
         select: {
+          slug: true,
           status: true,
+          isFeatured: true,
           title: true,
           videoUrl: true,
           videoThumbnail: true,
@@ -148,13 +177,34 @@ export async function saveArenaShow(
         },
       })
     : null;
+  if (id && !previous) return { ok: false, message: "Cette émission n’existe plus." };
+  // L'adresse d'une fiche déjà partagée ne change pas quand on la corrige.
+  const slug = previous?.slug || (await uniqueShowSlug(`${data.title}-${data.number}`));
+
+  const headline = await prisma.arenaShow.findFirst({
+    where: {
+      status: "PUBLISHED",
+      isFeatured: true,
+      NOT: { videoUrl: "" },
+      ...(id ? { id: { not: id } } : {}),
+    },
+    select: { airDate: true },
+  });
+  const status = resolveShowStatus({
+    archived: data.status === "ARCHIVED",
+    isHeadline: previous?.status === "PUBLISHED" && previous.isFeatured,
+    airDate: chosenDate,
+    headlineAirDate: headline?.airDate,
+  });
 
   const launchedAt = new Date();
-  const goingLive = status === "PUBLISHED";
-  const airDate = goingLive ? previous?.airDate || launchedAt : previous?.airDate || null;
-  const airTime = goingLive
-    ? previous?.airTime || formatEventClock(launchedAt)
-    : previous?.airTime || "";
+  const sameDay = Boolean(previous?.airDate) && calendarDayKey(previous!.airDate!) === calendarDayKey(chosenDate);
+  const airDate = sameDay ? previous!.airDate : chosenDate;
+  const airTime = sameDay
+    ? previous!.airTime
+    : calendarDayKey(chosenDate) === calendarDayKey(launchedAt)
+      ? formatEventClock(launchedAt)
+      : "";
 
   const payload = {
     title: data.title,
@@ -171,7 +221,7 @@ export async function saveArenaShow(
     videoThumbnail: data.videoThumbnail || videoPoster(data.videoUrl),
     status,
     isFeatured: status === "PUBLISHED",
-    isGuestOfWeek: status === "SCHEDULED",
+    isGuestOfWeek: false,
     seasonId: data.seasonId,
   };
 
@@ -186,6 +236,7 @@ export async function saveArenaShow(
         data: data.guestIds.map((guestId) => ({ showId: saved.id, guestId })),
       });
     }
+    await saveShowPhotos(tx, saved, photoUrls);
     return saved;
   });
 
@@ -249,6 +300,7 @@ export async function saveArenaShow(
   revalidatePath("/arena-culture/affiches");
   revalidatePath("/arena-culture/invites");
   revalidatePath("/");
+  revalidatePath(`/arena-culture/emissions/${slug}`);
   applyPublicWrites();
   redirect("/admin/arena/emissions");
 }
@@ -285,7 +337,11 @@ export async function deleteArenaShow(formData: FormData) {
   await requireAdmin();
   const id = formString(formData, "id");
   if (!id) return;
-  await prisma.arenaShow.delete({ where: { id } });
+  await prisma.$transaction([
+    // Les photos n'existent que pour cette fiche ; les fichiers restent dans la Bibliothèque.
+    prisma.mediaAsset.deleteMany({ where: { arenaShowId: id, kind: "IMAGE" } }),
+    prisma.arenaShow.delete({ where: { id } }),
+  ]);
   revalidatePath("/admin/arena");
   revalidatePath("/admin/arena/emissions");
   revalidatePath("/admin/arena/archives");
@@ -302,6 +358,9 @@ export async function setArenaShowStatus(formData: FormData) {
   const id = formString(formData, "id");
   const status = formString(formData, "status");
   if (!id || !status) return;
+  if (status === "PUBLISHED" && (await findShowPhotoIssue(id))) {
+    redirect(`/admin/arena/${id}?incomplet=1`);
+  }
   const current = await prisma.arenaShow.findUnique({ where: { id }, select: { status: true } });
   await prisma.arenaShow.update({
     where: { id },

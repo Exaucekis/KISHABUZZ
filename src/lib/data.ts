@@ -2,12 +2,14 @@ import { unstable_noStore as noStore } from "next/cache";
 import { cache } from "react";
 import { compareArenaDates, isUpcomingArenaDate } from "@/lib/arena-calendar";
 import { ARENA_HOME_KEY, parseArenaHome } from "@/lib/arena-home";
+import { showDateRange } from "@/lib/arena-show";
 import { arenaSpotlightGuest } from "@/lib/arena-spotlight";
 import { withPublicContactEmail } from "@/lib/contact";
 import { arenaShowVideo } from "@/lib/media";
 import { prisma } from "@/lib/prisma";
 import { publishDueArticles, publishDueArenaShows } from "@/lib/publish-scheduled";
 import { toSpotlightArtistCards } from "@/lib/spotlight-artists";
+import { createSlug } from "@/lib/utils";
 
 const fallbackSettings = {
   id: "main",
@@ -261,6 +263,98 @@ export async function getPublishedArticles(opts?: {
   });
 }
 
+const articleCardSelect = {
+  id: true,
+  slug: true,
+  title: true,
+  excerpt: true,
+  coverImage: true,
+  coverAlt: true,
+  coverFocus: true,
+  contentType: true,
+  publishedAt: true,
+  authorName: true,
+  category: { select: { name: true, slug: true } },
+} as const;
+
+function publicArticleWhere() {
+  return {
+    status: "PUBLISHED",
+    OR: [{ publishedAt: { lte: new Date() } }, { publishedAt: null }],
+  };
+}
+
+/** `contains` sans tenir compte des majuscules ; le slug permet de chercher sans les accents. */
+function textMatch(query: string) {
+  return { contains: query, mode: "insensitive" as const };
+}
+
+function slugMatch(query: string) {
+  const slug = createSlug(query);
+  return slug ? [{ slug: { contains: slug } }] : [];
+}
+
+export async function getArticleList(opts: {
+  query?: string;
+  categorySlug?: string;
+  contentType?: string;
+  page: number;
+  pageSize: number;
+}) {
+  await publishDueArticles();
+  const match = opts.query ? textMatch(opts.query) : null;
+  const where = {
+    AND: [
+      publicArticleWhere(),
+      ...(opts.contentType ? [{ contentType: opts.contentType }] : []),
+      ...(opts.categorySlug ? [{ category: { slug: opts.categorySlug } }] : []),
+      ...(match && opts.query
+        ? [
+            {
+              OR: [
+                { title: match },
+                { excerpt: match },
+                { content: match },
+                { authorName: match },
+                { tags: { some: { tag: { name: match } } } },
+                ...slugMatch(opts.query),
+              ],
+            },
+          ]
+        : []),
+    ],
+  };
+  const [total, articles] = await Promise.all([
+    prisma.article.count({ where }),
+    prisma.article.findMany({
+      where,
+      select: articleCardSelect,
+      orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
+      take: opts.pageSize,
+      skip: (opts.page - 1) * opts.pageSize,
+    }),
+  ]);
+  return { articles, total };
+}
+
+export async function getMostReadArticles(take = 5) {
+  return prisma.article.findMany({
+    where: { ...publicArticleWhere(), views: { gt: 0 } },
+    select: articleCardSelect,
+    orderBy: [{ views: "desc" }, { publishedAt: "desc" }],
+    take,
+  });
+}
+
+/** Catégories qui ont au moins un article en ligne : aucune ne mène à une page vide. */
+export async function getArticleCategories() {
+  return prisma.category.findMany({
+    where: { articles: { some: publicArticleWhere() } },
+    select: { id: true, name: true, slug: true },
+    orderBy: { name: "asc" },
+  });
+}
+
 export async function getArticleBySlug(
   slug: string,
   opts?: { includeUnpublished?: boolean }
@@ -336,15 +430,70 @@ export async function getArenaSpotlight() {
   return headline || announced;
 }
 
-export async function getPublishedArenaShows() {
+/** Émissions diffusées : celle à la une et les précédentes, dès qu'elles ont une vidéo. */
+const airedShowWhere = {
+  status: { in: ["PUBLISHED", "ARCHIVED"] },
+  NOT: { videoUrl: "" },
+};
+const airedShowOrder = [
+  { airDate: { sort: "desc" as const, nulls: "last" as const } },
+  { number: "desc" as const },
+  { id: "desc" as const },
+];
+
+export async function getArenaShowList(opts: {
+  query?: string;
+  year?: number | null;
+  month?: number | null;
+  page: number;
+  pageSize: number;
+}) {
   noStore();
   await publishDueArenaShows();
+  const match = opts.query ? textMatch(opts.query) : null;
+  const range = showDateRange(opts.year ?? null, opts.month ?? null);
+  const where = {
+    AND: [
+      airedShowWhere,
+      ...(range ? [{ airDate: range }] : []),
+      ...(match && opts.query
+        ? [
+            {
+              OR: [
+                { title: match },
+                { theme: match },
+                ...slugMatch(opts.query),
+                { guests: { some: { guest: { OR: [{ name: match }, ...slugMatch(opts.query)] } } } },
+              ],
+            },
+          ]
+        : []),
+    ],
+  };
+  const [total, shows, dates] = await Promise.all([
+    prisma.arenaShow.count({ where }),
+    prisma.arenaShow.findMany({
+      where,
+      include: { guests: { include: { guest: true } } },
+      orderBy: airedShowOrder,
+      take: opts.pageSize,
+      skip: (opts.page - 1) * opts.pageSize,
+    }),
+    prisma.arenaShow.findMany({
+      where: { ...airedShowWhere, airDate: { not: null } },
+      select: { airDate: true },
+    }),
+  ]);
+  const years = Array.from(new Set(dates.map((row) => row.airDate!.getUTCFullYear()))).sort((a, b) => b - a);
+  return { shows, total, years };
+}
+
+/** Émissions diffusées dans l'ordre de la page Émissions, pour passer de l'une à l'autre. */
+export async function getAiredShowOrder() {
   return prisma.arenaShow.findMany({
-    where: { status: "PUBLISHED", NOT: { videoUrl: "" } },
-    include: {
-      guests: { include: { guest: true } },
-    },
-    orderBy: [{ isFeatured: "desc" }, { updatedAt: "desc" }, { number: "desc" }],
+    where: airedShowWhere,
+    select: { id: true, slug: true, title: true },
+    orderBy: airedShowOrder,
   });
 }
 
@@ -739,9 +888,9 @@ export async function searchAll(q: string) {
       where: {
         status: "PUBLISHED",
         OR: [
-          { title: { contains: query } },
-          { excerpt: { contains: query } },
-          { content: { contains: query } },
+          { title: textMatch(query) },
+          { excerpt: textMatch(query) },
+          { content: textMatch(query) },
         ],
       },
       take: 12,
@@ -749,11 +898,12 @@ export async function searchAll(q: string) {
     }),
     prisma.arenaShow.findMany({
       where: {
-        status: "PUBLISHED",
+        status: { in: ["PUBLISHED", "ARCHIVED"] },
         OR: [
-          { title: { contains: query } },
-          { theme: { contains: query } },
-          { description: { contains: query } },
+          { title: textMatch(query) },
+          { theme: textMatch(query) },
+          { description: textMatch(query) },
+          { guests: { some: { guest: { name: textMatch(query) } } } },
         ],
       },
       take: 12,
@@ -762,7 +912,7 @@ export async function searchAll(q: string) {
     prisma.arenaGuest.findMany({
       where: {
         visible: true,
-        OR: [{ name: { contains: query } }, { profession: { contains: query } }],
+        OR: [{ name: textMatch(query) }, { profession: textMatch(query) }],
       },
       take: 12,
     }),
@@ -770,9 +920,9 @@ export async function searchAll(q: string) {
       where: {
         visible: true,
         OR: [
-          { title: { contains: query } },
-          { guestName: { contains: query } },
-          { description: { contains: query } },
+          { title: textMatch(query) },
+          { guestName: textMatch(query) },
+          { description: textMatch(query) },
         ],
       },
       take: 12,
@@ -782,21 +932,23 @@ export async function searchAll(q: string) {
     prisma.portfolioItem.findMany({
       where: {
         status: "PUBLISHED",
-        OR: [{ title: { contains: query } }, { description: { contains: query } }],
+        OR: [{ title: textMatch(query) }, { description: textMatch(query) }],
       },
       take: 12,
     }),
     prisma.partner.findMany({
       where: {
         visible: true,
-        OR: [{ name: { contains: query } }, { description: { contains: query } }],
+        OR: [{ name: textMatch(query) }, { description: textMatch(query) }],
       },
       take: 12,
     }),
     prisma.mediaAsset.findMany({
       where: {
         visible: true,
-        OR: [{ title: { contains: query } }, { description: { contains: query } }],
+        // Les photos d'une émission se trouvent par sa fiche.
+        NOT: { kind: "IMAGE", arenaShowId: { not: null } },
+        OR: [{ title: textMatch(query) }, { description: textMatch(query) }],
       },
       take: 12,
     }),
@@ -804,11 +956,11 @@ export async function searchAll(q: string) {
       where: {
         status: "PUBLISHED",
         OR: [
-          { title: { contains: query } },
-          { summary: { contains: query } },
-          { description: { contains: query } },
-          { city: { contains: query } },
-          { venueName: { contains: query } },
+          { title: textMatch(query) },
+          { summary: textMatch(query) },
+          { description: textMatch(query) },
+          { city: textMatch(query) },
+          { venueName: textMatch(query) },
         ],
       },
       take: 12,

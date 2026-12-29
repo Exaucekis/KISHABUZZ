@@ -13,6 +13,7 @@ import {
   type AdminActionState,
 } from "@/lib/admin";
 import { snapshotArenaMedia, snapshotShowForArchive } from "@/lib/arena-archive";
+import { findShowPhotoIssue } from "@/lib/arena-show-media";
 import { applyArenaSpotlight } from "@/lib/arena-spotlight";
 import { isPlayableMedia, videoPoster } from "@/lib/media";
 import { prisma } from "@/lib/prisma";
@@ -69,6 +70,10 @@ export async function saveMedia(
   const thumbnail = parsed.data.thumbnail || videoPoster(parsed.data.url);
 
   if (parsed.data.featured && kind === "VIDEO" && formString(formData, "hasFeatured") === "1") {
+    const issue = parsed.data.arenaShowId ? await findShowPhotoIssue(parsed.data.arenaShowId) : "";
+    if (issue) {
+      return { ok: false, message: `Cette émission n’est pas complète. ${issue}` };
+    }
     await prisma.mediaAsset.updateMany({
       where: {
         kind: "VIDEO",

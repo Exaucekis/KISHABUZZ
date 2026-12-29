@@ -111,8 +111,8 @@ export default async function HomePage() {
         <section id="actualites" className="scroll-mt-20 border-t border-line">
           <div className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-24">
             <SectionHeading
-              title="Chroniques & publications"
-              description="Scène, culture et contenus signés KISHA BUZZ."
+              title="Derniers articles"
+              description="Actualités, culture et chroniques signées KISHA BUZZ."
               link={{ href: "/publications", label: "Tout voir" }}
             />
             <div className={`mt-8 grid gap-10 md:mt-12 ${otherNews.length ? "lg:grid-cols-[1.35fr_1fr] lg:gap-14" : ""}`}>
