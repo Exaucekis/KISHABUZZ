@@ -36,6 +36,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/admin/pages", label: "Pages", group: "editorial" },
   { href: "/admin/arena", label: "Arena Culture", group: "arena" },
   { href: "/admin/evenements", label: "Événements", group: "events" },
+  { href: "/admin/organisateurs", label: "Organisateurs", group: "events" },
   { href: "/admin/media", label: "Médias", group: "site" },
   { href: "/admin/portfolio", label: "Portfolio", group: "site" },
   { href: "/admin/partners", label: "Partenaires", group: "site" },

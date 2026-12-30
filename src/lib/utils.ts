@@ -44,6 +44,11 @@ export function collaborationLabel(type: string) {
 export function statusLabel(status: string) {
   const map: Record<string, string> = {
     DRAFT: "Brouillon",
+    PENDING_REVIEW: "À valider",
+    UNCONFIRMED: "E-mail à confirmer",
+    APPROVED: "Accepté",
+    REJECTED: "Refusé",
+    SUSPENDED: "Suspendu",
     SCHEDULED: "Programmé",
     PUBLISHED: "Publié",
     ARCHIVED: "Archivé",

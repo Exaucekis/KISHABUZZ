@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BarChart3, LayoutDashboard, MessageCircle, Mic2, ScanLine, Shield, Sparkles, Ticket } from "lucide-react";
+import { BarChart3, CalendarPlus, LayoutDashboard, MessageCircle, Mic2, ScanLine, Shield, Sparkles, Ticket } from "lucide-react";
 import { ChangePasswordForm } from "@/components/auth/ChangePasswordForm";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { auth } from "@/lib/auth";
@@ -87,10 +87,18 @@ export default async function ComptePage() {
               <BarChart3 className="h-5 w-5 shrink-0 text-ember-text" aria-hidden />
               <span>
                 <strong className="block font-semibold text-paper">Espace organisateur</strong>
-                <span className="mt-1 block text-sm text-paper-muted">Ventes, CA, remplissage et participants</span>
+                <span className="mt-1 block text-sm text-paper-muted">Événements, invités, tables et rapports</span>
               </span>
             </Link>
-          ) : null}
+          ) : (
+            <Link href="/organisateur/demande" className="account-action-card group">
+              <CalendarPlus className="h-5 w-5 shrink-0 text-ember-text" aria-hidden />
+              <span>
+                <strong className="block font-semibold text-paper">Organiser un événement</strong>
+                <span className="mt-1 block text-sm text-paper-muted">Demander un espace organisateur</span>
+              </span>
+            </Link>
+          )}
           {staff ? (
             <Link href="/admin" className="account-action-card account-action-card--primary group">
               <LayoutDashboard className="h-5 w-5 shrink-0 text-ember-text" aria-hidden />

@@ -8,14 +8,18 @@ import { parseEventEditTab } from "@/lib/event-admin-views";
 import { EventForm } from "@/components/admin/EventForm";
 import { EventStaffManager } from "@/components/admin/EventStaffManager";
 import { EventCancelForm } from "@/components/admin/EventCancelForm";
+import { EventReviewPanel } from "@/components/admin/EventReviewPanel";
 import { EventAuditList } from "@/components/admin/EventAuditList";
 import { AdminPageIntro } from "@/components/admin/AdminHint";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { RefundOrderForm } from "@/components/events/RefundOrderForm";
 import { auth } from "@/lib/auth";
+import { eventFormInitial } from "@/lib/event-form-value";
+import { describeEventChanges, reviewJsonToFormData } from "@/lib/event-review";
+import { parseEventForm } from "@/lib/event-save";
 import { isLiveEventStatus } from "@/lib/event-capacity";
 import { eventPlace, eventStatusLabel, formatMoney, orderStatusLabel } from "@/lib/events";
-import { listEventOrganizerOptions } from "@/lib/organizer";
+import { canAccessAllOrganizerEvents, listEventOrganizerOptions } from "@/lib/organizer";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/utils";
 
@@ -41,6 +45,7 @@ export default async function EditEventPage({ params, searchParams }: Props) {
         ticketTypes: { orderBy: { sortOrder: "asc" }, include: { sessions: true } },
         sessions: { orderBy: { sortOrder: "asc" } },
         staff: { include: { user: { select: { name: true, email: true } } }, orderBy: { role: "asc" } },
+        organizer: { select: { name: true, email: true } },
         media: { where: { kind: "IMAGE" }, orderBy: { createdAt: "asc" } },
       },
     }),
@@ -73,52 +78,24 @@ export default async function EditEventPage({ params, searchParams }: Props) {
   const organizers = await listEventOrganizerOptions(event.organizerId || session?.user?.id);
   const tab = parseEventEditTab(onglet, event.status);
   const live = isLiveEventStatus(event.status);
-  const navCurrent = live ? "en-cours" : event.status === "DRAFT" ? "brouillons" : "passes";
+  const waiting = event.status === "PENDING_REVIEW" || Boolean(event.pendingJson);
+  const navCurrent = waiting ? "a-valider" : live ? "en-cours" : event.status === "DRAFT" ? "brouillons" : "passes";
+
+  const requestedForm = event.pendingJson ? reviewJsonToFormData(event.pendingJson, event) : null;
+  const requested = requestedForm ? parseEventForm(requestedForm, event.status) : null;
+  const categoryName = (value: string | null | undefined) =>
+    categories.find((item) => item.id === value)?.name || "—";
+  const changes = !event.pendingJson
+    ? []
+    : requested?.ok
+      ? describeEventChanges(event, requested.form, categoryName)
+      : null;
 
   const form = (
     <EventForm
       notice={notice}
       saved={saved === "1"}
-      event={{
-        id: event.id,
-        title: event.title,
-        summary: event.summary,
-        description: event.description,
-        poster: event.poster,
-        startsAt: event.startsAt,
-        endsAt: event.endsAt,
-        venueName: event.venueName,
-        address: event.address,
-        city: event.city,
-        categoryId: event.categoryId,
-        organizerId: event.organizerId,
-        capacity: event.capacity,
-        status: event.status,
-        currency: event.currency,
-        salesOpensAt: event.salesOpensAt,
-        salesClosesAt: event.salesClosesAt,
-        featured: event.featured,
-        gallery: event.media.map((item) => ({ id: item.id, url: item.url })),
-        sessions: event.sessions.map((session) => ({
-          id: session.id,
-          startsAt: session.startsAt,
-          endsAt: session.endsAt,
-          access: session.access,
-        })),
-        ticketTypes: event.ticketTypes.map((type) => ({
-          id: type.id,
-          name: type.name,
-          description: type.description,
-          benefits: type.benefits,
-          price: type.price,
-          quantity: type.quantity,
-          maxPerOrder: type.maxPerOrder,
-          visible: type.visible,
-          soldCount: type.soldCount,
-          reservedCount: type.reservedCount,
-          sessionKeys: type.sessions.map((row) => row.sessionId),
-        })),
-      }}
+      event={eventFormInitial(event)}
       categories={categories}
       organizers={organizers}
       currentUserId={session?.user?.id}
@@ -215,15 +192,19 @@ export default async function EditEventPage({ params, searchParams }: Props) {
         hint={
           tab === "en-cours"
             ? "Pilotage : fiche publique, scan, staff et commandes. La fiche de création est dans l’onglet Fiche."
+            : tab === "validation"
+              ? "Ce que l’organisateur a envoyé. Votre réponse part par e-mail."
             : tab === "journal"
               ? "Historique des changements, annulations et remboursements."
               : "Capacité, tarifs, galerie et organisateur. La jauge ne peut pas passer sous les places déjà prises."
         }
         actions={
           <>
-            <Link href={`/evenements/${event.slug}`} className="admin-btn admin-btn-primary text-xs">
-              Voir la fiche publique
-            </Link>
+            {event.status === "DRAFT" || event.status === "PENDING_REVIEW" ? null : (
+              <Link href={`/evenements/${event.slug}`} className="admin-btn admin-btn-primary text-xs">
+                Voir la fiche publique
+              </Link>
+            )}
             <Link href="/admin/evenements?vue=en-cours" className="admin-btn admin-btn-ghost text-xs">
               Événements en cours
             </Link>
@@ -244,8 +225,16 @@ export default async function EditEventPage({ params, searchParams }: Props) {
         </p>
       ) : null}
       <EventAdminNav current={navCurrent} />
-      <EventEditNav eventId={event.id} current={tab} />
+      <EventEditNav eventId={event.id} current={tab} waiting={waiting} />
       {tab === "en-cours" ? livePanel : null}
+      {tab === "validation" ? (
+        <EventReviewPanel
+          event={event}
+          organizer={event.organizer}
+          changes={changes}
+          canReview={canAccessAllOrganizerEvents(session?.user?.role)}
+        />
+      ) : null}
       {tab === "fiche" ? form : null}
       {tab === "journal" ? <EventAuditList logs={auditLogs} /> : null}
     </div>

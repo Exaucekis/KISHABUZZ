@@ -8,6 +8,10 @@ export const AUDIT_ACTIONS = [
   "STATUS_CHANGED",
   "EVENT_CANCELLED",
   "ORDER_REFUNDED",
+  "REVIEW_REQUESTED",
+  "REVIEW_ACCEPTED",
+  "REVIEW_RETURNED",
+  "GUEST_ARRIVAL_UNDONE",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -19,6 +23,10 @@ export function auditActionLabel(action: string) {
     STATUS_CHANGED: "Changement de statut",
     EVENT_CANCELLED: "Annulation",
     ORDER_REFUNDED: "Remboursement",
+    REVIEW_REQUESTED: "Envoyé à KISHA BUZZ",
+    REVIEW_ACCEPTED: "Accepté",
+    REVIEW_RETURNED: "Renvoyé à l’organisateur",
+    GUEST_ARRIVAL_UNDONE: "Arrivée annulée",
   };
   return map[action] || action;
 }

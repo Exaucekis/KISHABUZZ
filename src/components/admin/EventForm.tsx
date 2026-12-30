@@ -1,15 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useActionState } from "react";
+import { startTransition, useActionState, useMemo, useState } from "react";
 import Link from "next/link";
 import { saveEvent } from "@/actions/admin/events";
+import { saveOrganizerEvent } from "@/actions/organizer";
 import { MediaField } from "@/components/admin/MediaField";
+import { PosterField } from "@/components/events/PosterField";
 import { AdminHint } from "@/components/admin/AdminHint";
 import { SaveResultDialog, SaveResultFromState } from "@/components/admin/SaveResultDialog";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import type { AdminActionState } from "@/lib/admin";
 import { eventCapacityError, sumTicketQuantities } from "@/lib/event-capacity";
+import type { EventFormInitial } from "@/lib/event-form-value";
 import { normalizeEventCurrency } from "@/lib/events";
 
 type Category = { id: string; name: string };
@@ -35,47 +37,6 @@ type SessionDraft = {
   endsAt: string;
   access: "PAID" | "FREE";
 };
-type EventValue = {
-  id: string;
-  title: string;
-  summary: string;
-  description: string;
-  poster: string;
-  startsAt: Date;
-  endsAt: Date | null;
-  venueName: string;
-  address: string;
-  city: string;
-  categoryId: string | null;
-  organizerId: string | null;
-  capacity: number;
-  status: string;
-  currency: string;
-  salesOpensAt: Date | null;
-  salesClosesAt: Date | null;
-  featured: boolean;
-  ticketTypes: TicketType[];
-  gallery: GalleryItem[];
-  sessions?: { id: string; startsAt: Date; endsAt: Date | null; access: string }[];
-};
-
-function toInputDate(d: Date | null | undefined) {
-  if (!d) return "";
-  const date = new Date(d);
-  if (Number.isNaN(date.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-function toDatePart(d: Date | null | undefined) {
-  return toInputDate(d).slice(0, 10);
-}
-
-function toTimePart(d: Date | null | undefined) {
-  const value = toInputDate(d);
-  return value.length >= 16 ? value.slice(11, 16) : "";
-}
-
 function sessionDate(value: string) {
   return value.slice(0, 10);
 }
@@ -118,35 +79,31 @@ function patchSession(
 
 const initial: AdminActionState = { ok: false, message: "" };
 
+/** Fixe : le serveur et le navigateur doivent afficher la même première journée. */
+const FIRST_SESSION_KEY = "tmp-1";
+
 function newSessionKey() {
   return `tmp-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-function emptySession(): SessionDraft {
-  return { key: newSessionKey(), startsAt: "", endsAt: "", access: "PAID" };
+function emptySession(key = newSessionKey()): SessionDraft {
+  return { key, startsAt: "", endsAt: "", access: "PAID" };
 }
 
-function sessionsFromEvent(event?: EventValue): SessionDraft[] {
-  if (event?.sessions?.length) {
+function sessionsFromEvent(event?: EventFormInitial): SessionDraft[] {
+  if (event?.sessions.length) {
     return event.sessions.map((session) => ({
-      key: session.id,
+      key: session.key,
       id: session.id,
-      startsAt: toInputDate(session.startsAt),
-      endsAt: toInputDate(session.endsAt),
+      startsAt: session.startsAt,
+      endsAt: "",
       access: session.access === "FREE" ? "FREE" : "PAID",
     }));
   }
   if (event?.startsAt) {
-    return [
-      {
-        key: newSessionKey(),
-        startsAt: toInputDate(event.startsAt),
-        endsAt: toInputDate(event.endsAt),
-        access: "PAID",
-      },
-    ];
+    return [{ key: FIRST_SESSION_KEY, startsAt: event.startsAt, endsAt: "", access: "PAID" }];
   }
-  return [emptySession()];
+  return [emptySession(FIRST_SESSION_KEY)];
 }
 
 const emptyType = (): TicketType => ({
@@ -169,15 +126,19 @@ export function EventForm({
   currentUserId,
   notice,
   saved = false,
+  organizerMode = false,
 }: {
-  event?: EventValue;
+  event?: EventFormInitial;
   categories: Category[];
   organizers?: Organizer[];
   currentUserId?: string;
   notice?: string;
   saved?: boolean;
+  /** Espace organisateur : sans statut, mise en avant, galerie ni choix de l’organisateur. */
+  organizerMode?: boolean;
 }) {
-  const [state, action] = useActionState(saveEvent, initial);
+  const [state, action, pending] = useActionState(organizerMode ? saveOrganizerEvent : saveEvent, initial);
+  const live = event?.status === "PUBLISHED" || event?.status === "SOLD_OUT";
   const [savedOpen, setSavedOpen] = useState(saved);
   const [types, setTypes] = useState<TicketType[]>(
     event?.ticketTypes.length ? event.ticketTypes : [emptyType()]
@@ -233,7 +194,15 @@ export function EventForm({
   }
 
   return (
-    <form action={action} className="admin-card space-y-1">
+    <form
+      className="admin-card space-y-1"
+      onSubmit={(e) => {
+        // Sans `action`, React ne vide pas le formulaire quand l’enregistrement est refusé.
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
+        startTransition(() => action(formData));
+      }}
+    >
       {event?.id ? <input type="hidden" name="id" value={event.id} /> : null}
       <input type="hidden" name="ticketTypes" value={payload} />
       <input type="hidden" name="sessions" value={sessionsPayload} />
@@ -256,14 +225,18 @@ export function EventForm({
               </option>
             ))}
           </select>
-          <AdminHint>
-            Créez les catégories dans{" "}
-            <Link href="/admin/evenements/categories" className="underline">
-              Catégories événements
-            </Link>
-            .
-          </AdminHint>
+          {organizerMode ? null : (
+            <AdminHint>
+              Créez les catégories dans{" "}
+              <Link href="/admin/evenements/categories" className="underline">
+                Catégories événements
+              </Link>
+              .
+            </AdminHint>
+          )}
         </div>
+        {organizerMode ? null : (
+          <>
         <div className="admin-field">
           <label htmlFor="organizerId">Organisateur</label>
           <select
@@ -288,6 +261,7 @@ export function EventForm({
             onChange={(e) => setStatus(e.target.value)}
           >
             <option value="DRAFT">Brouillon</option>
+            {event?.status === "PENDING_REVIEW" ? <option value="PENDING_REVIEW">À valider</option> : null}
             <option value="PUBLISHED">Publié</option>
             <option value="SOLD_OUT">Complet</option>
             <option value="ENDED">Terminé</option>
@@ -295,6 +269,8 @@ export function EventForm({
           </select>
           <AdminHint>Publiez seulement si la capacité et les tarifs sont cohérents.</AdminHint>
         </div>
+          </>
+        )}
         <div className="admin-field md:col-span-2">
           <div className="mb-2 flex items-center justify-between gap-2">
             <label>Journées</label>
@@ -400,6 +376,9 @@ export function EventForm({
           <label htmlFor="address">Adresse</label>
           <input id="address" name="address" defaultValue={event?.address || ""} />
         </div>
+        {organizerMode ? (
+          <PosterField name="poster" defaultValue={event?.poster || ""} />
+        ) : (
         <MediaField
           name="poster"
           label="Affiche"
@@ -410,6 +389,7 @@ export function EventForm({
           hint="Téléversez l’affiche : elle s’affiche tout de suite sur le site public."
           persist={event?.id ? { target: "event", id: event.id, field: "poster" } : undefined}
         />
+        )}
         <div className="admin-field md:col-span-2">
           <label htmlFor="summary">Accroche</label>
           <input id="summary" name="summary" defaultValue={event?.summary || ""} />
@@ -461,13 +441,13 @@ export function EventForm({
               id="salesOpensAtDate"
               name="salesOpensAtDate"
               type="date"
-              defaultValue={toDatePart(event?.salesOpensAt)}
+              defaultValue={sessionDate(event?.salesOpensAt || "")}
             />
             <input
               id="salesOpensAtTime"
               name="salesOpensAtTime"
               type="time"
-              defaultValue={toTimePart(event?.salesOpensAt)}
+              defaultValue={sessionTime(event?.salesOpensAt || "")}
             />
           </div>
           <AdminHint>
@@ -482,29 +462,32 @@ export function EventForm({
               id="salesClosesAtDate"
               name="salesClosesAtDate"
               type="date"
-              defaultValue={toDatePart(event?.salesClosesAt)}
+              defaultValue={sessionDate(event?.salesClosesAt || "")}
             />
             <input
               id="salesClosesAtTime"
               name="salesClosesAtTime"
               type="time"
-              defaultValue={toTimePart(event?.salesClosesAt)}
+              defaultValue={sessionTime(event?.salesClosesAt || "")}
             />
           </div>
           <AdminHint>
             Vide = vente jusqu’à la fin du dernier jour payant. Date seule = 23:59.
           </AdminHint>
         </div>
-        <div className="admin-field md:col-span-2">
-          <label className="admin-check">
-            <input type="checkbox" name="featured" defaultChecked={event?.featured || false} />
-            Mettre en avant
-          </label>
-        </div>
+        {organizerMode ? null : (
+          <div className="admin-field md:col-span-2">
+            <label className="admin-check">
+              <input type="checkbox" name="featured" defaultChecked={event?.featured || false} />
+              Mettre en avant
+            </label>
+          </div>
+        )}
       </div>
 
       {publishError ? <p className="mt-4 text-sm text-red-300">{publishError}</p> : null}
 
+      {organizerMode ? null : (
       <div className="mt-6">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-[#9aa3b5]">Galerie</h2>
@@ -546,6 +529,7 @@ export function EventForm({
           ) : null}
         </div>
       </div>
+      )}
 
       <div className="mt-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -589,6 +573,9 @@ export function EventForm({
           {currency === "USD"
             ? "Prix en dollars, nombre entier."
             : "Prix en francs congolais, multiple de 5."}
+          {organizerMode
+            ? " Un billet à 0 est gratuit. La vente des billets payants ouvrira avec le paiement en ligne."
+            : null}
         </AdminHint>
         <div className="mt-3 space-y-3">
           {types.map((type, index) => {
@@ -734,14 +721,25 @@ export function EventForm({
         open={savedOpen}
         ok
         title="Événement enregistré"
-        description="L’événement est à jour sur le site."
+        description="L’événement est enregistré."
         onClose={() => setSavedOpen(false)}
       />
       {publishError && !state.message ? (
         <p className="mt-4 text-sm text-red-300">{publishError}</p>
       ) : null}
       <div className="mt-4">
-        <SubmitButton>{event ? "Enregistrer" : "Créer l’événement"}</SubmitButton>
+        {organizerMode && !live ? (
+          <div className="flex flex-wrap gap-3">
+            <SubmitButton name="intent" value="submit" busy={pending} pendingLabel="Envoi…">
+              Envoyer à KISHA BUZZ
+            </SubmitButton>
+            <SubmitButton name="intent" value="draft" variant="ghost" busy={pending}>
+              Garder en brouillon
+            </SubmitButton>
+          </div>
+        ) : (
+          <SubmitButton busy={pending}>{event ? "Enregistrer" : "Créer l’événement"}</SubmitButton>
+        )}
       </div>
     </form>
   );

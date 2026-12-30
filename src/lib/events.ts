@@ -1,7 +1,7 @@
 import { formatDate } from "@/lib/utils";
-import { boxOfficeClosesAt, paidSessions, type ScheduleSession } from "@/lib/event-schedule";
+import { boxOfficeClosesAt, eventNow, paidSessions, type ScheduleSession } from "@/lib/event-schedule";
 
-export const EVENT_STATUSES = ["DRAFT", "PUBLISHED", "SOLD_OUT", "ENDED", "CANCELLED"] as const;
+export const EVENT_STATUSES = ["DRAFT", "PENDING_REVIEW", "PUBLISHED", "SOLD_OUT", "ENDED", "CANCELLED"] as const;
 export type EventStatus = (typeof EVENT_STATUSES)[number];
 
 export const RESERVATION_MINUTES = 10;
@@ -64,6 +64,7 @@ export function lowestVisiblePrice(types: { price: number; visible?: boolean }[]
 export function eventStatusLabel(status: string) {
   const map: Record<string, string> = {
     DRAFT: "Brouillon",
+    PENDING_REVIEW: "À valider",
     PUBLISHED: "Publié",
     SOLD_OUT: "Complet",
     ENDED: "Terminé",
@@ -102,7 +103,7 @@ export function eventOnSale(
     endsAt?: Date | null;
     sessions?: ScheduleSession[];
   },
-  now = new Date()
+  now = eventNow()
 ) {
   if (event.status !== "PUBLISHED") return false;
   if (event.salesOpensAt && event.salesOpensAt > now) return false;
@@ -117,7 +118,7 @@ export function ticketTypeOnSale(
     salesOpensAt?: Date | null;
     salesClosesAt?: Date | null;
   },
-  now = new Date()
+  now = eventNow()
 ) {
   if (type.visible === false) return false;
   if (type.salesOpensAt && type.salesOpensAt > now) return false;

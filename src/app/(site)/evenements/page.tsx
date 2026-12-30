@@ -95,7 +95,7 @@ export default async function EventsPage({ searchParams }: Props) {
           <EmptyState
             title="Le prochain rendez-vous arrive"
             description="Vous préparez un concert, une soirée ou un festival ? Annoncez-le sur KISHA BUZZ et ouvrez sa billetterie en ligne."
-            action={<ButtonLink href="/contact">Proposer un événement</ButtonLink>}
+            action={<ButtonLink href="/organisateur/demande">Organiser un événement</ButtonLink>}
           />
         )}
       </section>

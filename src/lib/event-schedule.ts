@@ -1,3 +1,4 @@
+import { format } from "date-fns";
 import { formatDate } from "@/lib/utils";
 
 export const EVENT_TZ = "Africa/Lubumbashi";
@@ -31,6 +32,80 @@ export function formatEventClock(date: Date, timeZone = EVENT_TZ) {
   const hour = parts.find((part) => part.type === "hour")?.value || "00";
   const minute = parts.find((part) => part.type === "minute")?.value || "00";
   return `${hour}:${minute}`;
+}
+
+/**
+ * Les horaires d'un événement sont enregistrés tels que saisis, dans le fuseau du serveur (UTC en ligne).
+ * Cette fonction exprime un instant réel de la même façon, à l'heure de Lubumbashi, pour les comparer.
+ */
+export function eventNow(instant = new Date(), timeZone = EVENT_TZ) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(instant)
+      .map((part) => [part.type, Number(part.value)])
+  );
+  return new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+}
+
+function dayKey(date: Date) {
+  return format(date, "yyyy-MM-dd");
+}
+
+/** Une soirée commencée la veille continue jusqu'à cette heure. */
+const NIGHT_ENDS_AT = 6;
+/** Avant un début juste après minuit, les portes ouvrent la veille au soir. */
+const DOORS_OPEN_HOURS = 4;
+
+/** Journée de l'événement à laquelle se rattache une heure d'entrée (`now` vient de `eventNow`). */
+export function entryDayKey(sessions: { startsAt: Date }[], now: Date) {
+  const today = dayKey(now);
+  const hasSession = (day: string) => sessions.some((session) => dayKey(session.startsAt) === day);
+  if (now.getHours() < NIGHT_ENDS_AT) {
+    const started = sessions.some((session) => dayKey(session.startsAt) === today && session.startsAt <= now);
+    const eve = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+    return !started && hasSession(eve) ? eve : today;
+  }
+  if (hasSession(today)) return today;
+  const doors = new Date(now.getTime() + DOORS_OPEN_HOURS * 3_600_000);
+  const next = sessions.find((session) => session.startsAt > now && session.startsAt <= doors);
+  return next ? dayKey(next.startsAt) : today;
+}
+
+/** Instant réel à partir duquel une entrée compte pour cette journée ; `null` s'il n'y a rien ce jour-là. */
+export function entryDayStart(sessions: { startsAt: Date }[], day: string, instant = new Date()) {
+  const starts = sessions
+    .filter((session) => dayKey(session.startsAt) === day)
+    .map((session) => session.startsAt.getTime());
+  if (!starts.length) return null;
+  const morning = new Date(`${day}T00:00:00`);
+  morning.setHours(NIGHT_ENDS_AT);
+  const doors = Math.min(...starts) - DOORS_OPEN_HOURS * 3_600_000;
+  const offset = eventNow(instant).getTime() - Math.floor(instant.getTime() / 1000) * 1000;
+  return new Date(Math.min(morning.getTime(), doors) - offset);
+}
+
+/** Événement à ouvrir d'abord à l'accueil : celui du jour, sinon le prochain, sinon le dernier passé. */
+export function eventAtTheDoor<T extends { startsAt: Date; sessions: { startsAt: Date }[] }>(events: T[], now: Date) {
+  const starts = (event: T) => (event.sessions.length ? event.sessions : [event]).map((item) => item.startsAt);
+  const today = events.find((event) => {
+    const sessions = starts(event).map((startsAt) => ({ startsAt }));
+    const day = entryDayKey(sessions, now);
+    return sessions.some((session) => dayKey(session.startsAt) === day);
+  });
+  if (today) return today;
+  const next = (event: T) => Math.min(...starts(event).map(Number).filter((time) => time > now.getTime()));
+  const last = (event: T) => Math.max(...starts(event).map(Number));
+  const upcoming = events.filter((event) => Number.isFinite(next(event))).sort((a, b) => next(a) - next(b));
+  return upcoming[0] ?? [...events].sort((a, b) => last(b) - last(a))[0];
 }
 
 export function sessionEnd(session: { startsAt: Date; endsAt?: Date | null }) {
@@ -83,36 +158,29 @@ export function boxOfficeClosesAt(event: {
 export function ticketTypeHasLiveDay(
   sessions: ScheduleSession[],
   selectedIds: string[] | null | undefined,
-  now = new Date()
+  now = eventNow()
 ) {
   return sessionsForTicketType(sessions, selectedIds).some((session) => sessionEnd(session) >= now);
 }
 
-export function ticketTypeCoversToday(
+export function ticketTypeCoversDay(
   sessions: ScheduleSession[],
   selectedIds: string[] | null | undefined,
-  now = new Date()
+  day: string
 ) {
-  const today = calendarDayKey(now);
-  return sessionsForTicketType(sessions, selectedIds).some(
-    (session) => calendarDayKey(session.startsAt) === today
-  );
+  return sessionsForTicketType(sessions, selectedIds).some((session) => dayKey(session.startsAt) === day);
 }
 
-export function sessionOnDay(sessions: ScheduleSession[], now = new Date()) {
-  const today = calendarDayKey(now);
-  return sessions.find((session) => calendarDayKey(session.startsAt) === today) || null;
+export function sessionOnDay(sessions: ScheduleSession[], day: string) {
+  return sessions.find((session) => dayKey(session.startsAt) === day) || null;
 }
 
 export function laterPaidSessionsRemain(
   sessions: ScheduleSession[],
   selectedIds: string[] | null | undefined,
-  now = new Date()
+  day: string
 ) {
-  const today = calendarDayKey(now);
-  return sessionsForTicketType(sessions, selectedIds).some(
-    (session) => calendarDayKey(session.startsAt) > today
-  );
+  return sessionsForTicketType(sessions, selectedIds).some((session) => dayKey(session.startsAt) > day);
 }
 
 export function formatSessionLine(session: ScheduleSession) {

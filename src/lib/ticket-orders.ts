@@ -8,7 +8,7 @@ import {
   safeJson,
 } from "@/lib/cinetpay";
 import { eventOnSale, remainingSeats, RESERVATION_MINUTES, ticketTypeOnSale, totalRemaining } from "@/lib/events";
-import { ticketTypeHasLiveDay } from "@/lib/event-schedule";
+import { eventNow, ticketTypeHasLiveDay } from "@/lib/event-schedule";
 import { prisma } from "@/lib/prisma";
 import { createTicketSecret, generatePublicCode } from "@/lib/ticket-codes";
 import { sendOrderPaidEmail } from "@/lib/ticket-mail";
@@ -75,7 +75,7 @@ class StockShortageError extends Error {
   }
 }
 
-export async function validateCart(eventId: string, lines: CartLine[], userId: string, now = new Date()) {
+export async function validateCart(eventId: string, lines: CartLine[], userId: string, now = eventNow()) {
   const event = await prisma.event.findUnique({
     where: { id: eventId },
     include: { ticketTypes: { include: { sessions: true } }, sessions: true },

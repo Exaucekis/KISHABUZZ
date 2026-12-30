@@ -18,6 +18,8 @@ export async function getOwnedTicket(ticketId: string, userId: string) {
         },
       },
       ticketType: { select: { name: true, price: true, sessions: { include: { session: true } } } },
+      table: { select: { name: true, label: true } },
+      scans: { where: { result: "OK" }, take: 1, select: { id: true } },
       order: { select: { orderNumber: true, currency: true, amount: true, status: true } },
     },
   });

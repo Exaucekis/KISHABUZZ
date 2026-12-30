@@ -20,6 +20,11 @@ const VIEW_COPY: Record<EventListView, { title: string; hint: string; empty: str
     hint: "Publiés ou complets : ventes, scan et staff. La création reste sur « Nouvel événement ».",
     empty: "Aucun événement en cours. Publiez un événement pour le voir ici.",
   },
+  "a-valider": {
+    title: "Événements à valider",
+    hint: "Envoyés par un organisateur : nouvel événement, ou changement de date, de lieu ou de billets.",
+    empty: "Rien à valider.",
+  },
   brouillons: {
     title: "Brouillons",
     hint: "Événements pas encore publiés. Terminez la fiche puis passez le statut à Publié.",
@@ -51,12 +56,13 @@ export default async function AdminEventsPage({ searchParams }: Props) {
     orderBy: [{ startsAt: "desc" }, { createdAt: "desc" }],
   });
   const counts = {
-    "en-cours": events.filter((event) => matchesEventListView(event.status, "en-cours")).length,
-    brouillons: events.filter((event) => matchesEventListView(event.status, "brouillons")).length,
-    passes: events.filter((event) => matchesEventListView(event.status, "passes")).length,
+    "en-cours": events.filter((event) => matchesEventListView(event, "en-cours")).length,
+    "a-valider": events.filter((event) => matchesEventListView(event, "a-valider")).length,
+    brouillons: events.filter((event) => matchesEventListView(event, "brouillons")).length,
+    passes: events.filter((event) => matchesEventListView(event, "passes")).length,
     tous: events.length,
   };
-  const visible = events.filter((event) => matchesEventListView(event.status, view));
+  const visible = events.filter((event) => matchesEventListView(event, view));
   const copy = VIEW_COPY[view];
 
   return (
@@ -89,7 +95,8 @@ export default async function AdminEventsPage({ searchParams }: Props) {
               const remaining = event.ticketTypes.reduce((sum, type) => sum + remainingSeats(type), 0);
               const stock = event.ticketTypes.reduce((sum, type) => sum + type.quantity, 0);
               const capacity = event.capacity > 0 ? event.capacity : stock;
-              const openTab = event.status === "DRAFT" ? "fiche" : "en-cours";
+              const waiting = matchesEventListView(event, "a-valider");
+              const openTab = waiting ? "validation" : event.status === "DRAFT" ? "fiche" : "en-cours";
               return (
                 <tr key={event.id}>
                   <td>
@@ -100,7 +107,11 @@ export default async function AdminEventsPage({ searchParams }: Props) {
                       {event.title}
                     </Link>
                     <p className="text-xs text-[#9aa3b5]">
-                      {[event.category?.name, event.featured ? "À la une" : null]
+                      {[
+                        event.category?.name,
+                        event.featured ? "À la une" : null,
+                        event.pendingJson ? "Changement à valider" : null,
+                      ]
                         .filter(Boolean)
                         .join(" · ") || "—"}
                     </p>
@@ -117,6 +128,14 @@ export default async function AdminEventsPage({ searchParams }: Props) {
                   </td>
                   <td>
                     <div className="flex flex-wrap gap-1">
+                      {waiting ? (
+                        <Link
+                          href={`/admin/evenements/${event.id}?onglet=validation`}
+                          className="admin-btn admin-btn-primary text-xs"
+                        >
+                          Répondre
+                        </Link>
+                      ) : null}
                       <Link
                         href={`/admin/evenements/${event.id}?onglet=en-cours`}
                         className="admin-btn admin-btn-ghost text-xs"

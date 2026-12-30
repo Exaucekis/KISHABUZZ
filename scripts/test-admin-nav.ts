@@ -42,9 +42,9 @@ assert.equal(
 
 assert.equal(parseEventListView(undefined), "en-cours");
 assert.equal(parseEventListView("brouillons"), "brouillons");
-assert.equal(matchesEventListView("PUBLISHED", "en-cours"), true);
-assert.equal(matchesEventListView("DRAFT", "en-cours"), false);
-assert.equal(matchesEventListView("ENDED", "passes"), true);
+assert.equal(matchesEventListView({ status: "PUBLISHED" }, "en-cours"), true);
+assert.equal(matchesEventListView({ status: "DRAFT" }, "en-cours"), false);
+assert.equal(matchesEventListView({ status: "ENDED" }, "passes"), true);
 assert.equal(parseEventEditTab(undefined, "PUBLISHED"), "en-cours");
 assert.equal(parseEventEditTab(undefined, "DRAFT"), "fiche");
 

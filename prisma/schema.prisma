@@ -7,28 +7,31 @@ datasource db {
 }
 
 model User {
-  id              String          @id @default(cuid())
-  email           String          @unique
-  name            String
-  passwordHash    String
-  role            String          @default("USER")
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-  phone           String          @default("")
-  articles        Article[]
-  organizedEvents Event[]         @relation("EventOrganizer")
-  eventAuditLogs  EventAuditLog[]
-  eventStaff      EventStaff[]
-  refunds         Refund[]
-  usedTickets     Ticket[]        @relation("TicketUsedBy")
-  tickets         Ticket[]        @relation("TicketBuyer")
-  ticketOrders    TicketOrder[]
-  ticketScans     TicketScan[]    @relation("TicketScanStaff")
-  arenaShowLikes  ArenaShowLike[]
-  arenaShowComments ArenaShowComment[]
-  featuredImageLikes FeaturedImageLike[]
-  spotlightArtistLikes SpotlightArtistLike[]
+  id                      String                   @id @default(cuid())
+  email                   String                   @unique
+  name                    String
+  passwordHash            String
+  role                    String                   @default("USER")
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  phone                   String                   @default("")
+  articles                Article[]
+  organizedEvents         Event[]                  @relation("EventOrganizer")
+  eventAuditLogs          EventAuditLog[]
+  eventStaff              EventStaff[]
+  refunds                 Refund[]
+  usedTickets             Ticket[]                 @relation("TicketUsedBy")
+  tickets                 Ticket[]                 @relation("TicketBuyer")
+  ticketOrders            TicketOrder[]
+  ticketScans             TicketScan[]             @relation("TicketScanStaff")
+  arenaShowLikes          ArenaShowLike[]
+  arenaShowComments       ArenaShowComment[]
+  featuredImageLikes      FeaturedImageLike[]
+  spotlightArtistLikes    SpotlightArtistLike[]
   spotlightArtistMessages SpotlightArtistMessage[]
+  organizerProfile        OrganizerProfile?        @relation("OrganizerAccount")
+  reviewedOrganizers      OrganizerProfile[]       @relation("OrganizerReviewer")
+  welcomedGuests          EventGuest[]
 }
 
 model SiteSetting {
@@ -331,15 +334,15 @@ model LibraryFile {
 }
 
 model SpotlightArtist {
-  id        String   @id @default(cuid())
+  id        String                   @id @default(cuid())
   name      String
-  slug      String   @unique
-  role      String   @default("Artiste")
-  image     String   @default("")
-  order     Int      @default(0)
-  visible   Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  slug      String                   @unique
+  role      String                   @default("Artiste")
+  image     String                   @default("")
+  order     Int                      @default(0)
+  visible   Boolean                  @default(true)
+  createdAt DateTime                 @default(now())
+  updatedAt DateTime                 @updatedAt
   likes     SpotlightArtistLike[]
   messages  SpotlightArtistMessage[]
 
@@ -349,7 +352,7 @@ model SpotlightArtist {
 model SpotlightArtistLike {
   artistId  String
   userId    String
-  createdAt DateTime         @default(now())
+  createdAt DateTime        @default(now())
   artist    SpotlightArtist @relation(fields: [artistId], references: [id], onDelete: Cascade)
   user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -358,16 +361,16 @@ model SpotlightArtistLike {
 }
 
 model SpotlightArtistMessage {
-  id        String   @id @default(cuid())
+  id        String          @id @default(cuid())
   artistId  String
   userId    String
   body      String
-  image     String   @default("")
-  sender    String   @default("USER")
-  adminName String   @default("")
-  createdAt DateTime @default(now())
+  image     String          @default("")
+  sender    String          @default("USER")
+  adminName String          @default("")
+  createdAt DateTime        @default(now())
   artist    SpotlightArtist @relation(fields: [artistId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, artistId, createdAt])
   @@index([artistId, createdAt])
@@ -479,6 +482,12 @@ model Event {
   salesClosesAt DateTime?
   featured      Boolean         @default(false)
   views         Int             @default(0)
+  /// Dernier envoi de l'organisateur à KISHA BUZZ (création ou changement).
+  submittedAt   DateTime?
+  /// Remarque de KISHA BUZZ quand l'événement ou le changement est renvoyé.
+  reviewNote    String          @default("")
+  /// Changement en attente sur un événement publié : champs du formulaire, en JSON. Vide = aucun.
+  pendingJson   String          @default("")
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
   arenaShows    ArenaShow[]
@@ -493,6 +502,8 @@ model Event {
   orders        TicketOrder[]
   scans         TicketScan[]
   ticketTypes   TicketType[]
+  tables        EventTable[]
+  guests        EventGuest[]
 
   @@index([status, startsAt])
   @@index([featured, status])
@@ -635,10 +646,12 @@ model Ticket {
   status        String       @default("VALID")
   usedAt        DateTime?
   usedByStaffId String?
+  tableId       String?
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
   event         Event        @relation(fields: [eventId], references: [id])
   order         TicketOrder  @relation(fields: [orderId], references: [id])
+  table         EventTable?  @relation(fields: [tableId], references: [id], onDelete: SetNull)
   ticketType    TicketType   @relation(fields: [ticketTypeId], references: [id])
   usedByStaff   User?        @relation("TicketUsedBy", fields: [usedByStaffId], references: [id])
   user          User         @relation("TicketBuyer", fields: [userId], references: [id])
@@ -646,6 +659,7 @@ model Ticket {
 
   @@index([eventId, status])
   @@index([userId, status])
+  @@index([tableId])
 }
 
 model TicketScan {
@@ -694,4 +708,68 @@ model EventAuditLog {
   event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
   @@index([eventId, createdAt])
+}
+
+/// Compte organisateur : demandé par la personne, accepté par KISHA BUZZ.
+model OrganizerProfile {
+  id              String    @id @default(cuid())
+  userId          String    @unique
+  name            String
+  phone           String    @default("")
+  city            String    @default("")
+  about           String    @default("")
+  /// UNCONFIRMED (e-mail à confirmer), PENDING, APPROVED, REJECTED, SUSPENDED
+  status          String    @default("UNCONFIRMED")
+  reviewNote      String    @default("")
+  reviewedAt      DateTime?
+  reviewedById    String?
+  emailVerifiedAt DateTime?
+  codeHash        String    @default("")
+  codeSentAt      DateTime?
+  codeAttempts    Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  user            User      @relation("OrganizerAccount", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy      User?     @relation("OrganizerReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+}
+
+model EventTable {
+  id        String       @id @default(cuid())
+  eventId   String
+  name      String
+  label     String       @default("")
+  seats     Int          @default(0)
+  sortOrder Int          @default(0)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  event     Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  guests    EventGuest[]
+  tickets   Ticket[]
+
+  @@unique([eventId, name])
+  @@index([eventId, sortOrder])
+}
+
+/// Invité ajouté par l'organisateur, sans billet : il ne compte pas dans les ventes.
+model EventGuest {
+  id               String      @id @default(cuid())
+  eventId          String
+  fullName         String
+  phone            String      @default("")
+  accessType       String      @default("")
+  note             String      @default("")
+  tableId          String?
+  arrivedAt        DateTime?
+  arrivedByStaffId String?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  event            Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  table            EventTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  arrivedByStaff   User?       @relation(fields: [arrivedByStaffId], references: [id], onDelete: SetNull)
+
+  @@index([eventId, fullName])
+  @@index([eventId, arrivedAt])
+  @@index([tableId])
 }

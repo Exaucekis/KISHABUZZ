@@ -19,6 +19,7 @@ const LIST_LINKS: {
   hint: string;
 }[] = [
   { id: "en-cours", href: "/admin/evenements?vue=en-cours", label: "En cours", hint: "Publiés, vente ouverte" },
+  { id: "a-valider", href: "/admin/evenements?vue=a-valider", label: "À valider", hint: "Envoyés par un organisateur" },
   { id: "brouillons", href: "/admin/evenements?vue=brouillons", label: "Brouillons", hint: "Pas encore en ligne" },
   { id: "passes", href: "/admin/evenements?vue=passes", label: "Passés", hint: "Terminés ou annulés" },
   { id: "tous", href: "/admin/evenements?vue=tous", label: "Tous", hint: "Liste complète" },
@@ -52,12 +53,18 @@ export function EventAdminNav({
 export function EventEditNav({
   eventId,
   current,
+  waiting = false,
 }: {
   eventId: string;
   current: EventEditTab;
+  /** Un organisateur attend une réponse. */
+  waiting?: boolean;
 }) {
   const tabs: { id: EventEditTab; label: string; hint: string }[] = [
     { id: "en-cours", label: "Événement en cours", hint: "Vente et contrôle" },
+    ...(waiting || current === "validation"
+      ? [{ id: "validation" as const, label: "À valider", hint: "Demande de l’organisateur" }]
+      : []),
     { id: "fiche", label: "Fiche", hint: "Titre, date, visuel" },
     { id: "journal", label: "Journal", hint: "Historique des actions" },
   ];
