@@ -9,6 +9,7 @@ export async function listEventOrganizerOptions(currentId?: string | null) {
         { role: { in: ["SUPERADMIN", "ADMIN", "EDITOR", "AUTHOR"] } },
         ...(currentId ? [{ id: currentId }] : []),
         { organizedEvents: { some: {} } },
+        { organizerProfile: { status: "APPROVED" } },
       ],
     },
     select: { id: true, name: true, email: true, role: true },
@@ -22,8 +23,16 @@ export function canAccessAllOrganizerEvents(role: string | null | undefined) {
   return value === "SUPERADMIN" || value === "ADMIN";
 }
 
+async function isSuspended(userId: string) {
+  const profile = await prisma.organizerProfile.findUnique({ where: { userId }, select: { status: true } });
+  return profile?.status === "SUSPENDED";
+}
+
 export async function canAccessOrganizerHome(userId: string, role: string | null | undefined) {
   if (canAccessAllOrganizerEvents(role)) return true;
+  const profile = await prisma.organizerProfile.findUnique({ where: { userId }, select: { status: true } });
+  if (profile?.status === "APPROVED") return true;
+  if (profile?.status === "SUSPENDED") return false;
   const [managed, organized] = await Promise.all([
     prisma.eventStaff.count({ where: { userId, role: "MANAGER" } }),
     prisma.event.count({ where: { organizerId: userId } }),
@@ -31,19 +40,45 @@ export async function canAccessOrganizerHome(userId: string, role: string | null
   return managed > 0 || organized > 0;
 }
 
-export async function canManageEventDashboard(userId: string, role: string | null | undefined, eventId: string) {
+/** Créer un événement : KISHA BUZZ, ou un organisateur accepté. */
+export async function canCreateOrganizerEvent(userId: string, role: string | null | undefined) {
   if (canAccessAllOrganizerEvents(role)) return true;
+  const profile = await prisma.organizerProfile.findUnique({ where: { userId }, select: { status: true } });
+  return profile?.status === "APPROVED";
+}
+
+export type EventAccess = {
+  /** Fiche, demande de publication, équipe. */
+  owner: boolean;
+  /** Tableau de bord, invités, tables, rapports. */
+  manage: boolean;
+  /** Contrôle d'entrée. */
+  scan: boolean;
+};
+
+const NO_ACCESS: EventAccess = { owner: false, manage: false, scan: false };
+
+/** Droits d'une personne sur un événement. Un compte suspendu n'en a plus aucun. */
+export async function getEventAccess(
+  userId: string,
+  role: string | null | undefined,
+  eventId: string
+): Promise<EventAccess> {
+  if (canAccessAllOrganizerEvents(role)) return { owner: true, manage: true, scan: true };
   const event = await prisma.event.findUnique({
     where: { id: eventId },
-    select: { organizerId: true },
+    select: { organizerId: true, staff: { where: { userId }, select: { role: true } } },
   });
-  if (!event) return false;
-  if (event.organizerId === userId) return true;
-  const staff = await prisma.eventStaff.findUnique({
-    where: { eventId_userId: { eventId, userId } },
-    select: { role: true },
-  });
-  return staff?.role === "MANAGER";
+  if (!event) return NO_ACCESS;
+  const owner = event.organizerId === userId;
+  const staffRole = event.staff[0]?.role;
+  if (!owner && !staffRole) return NO_ACCESS;
+  if (await isSuspended(userId)) return NO_ACCESS;
+  return { owner, manage: owner || staffRole === "MANAGER", scan: true };
+}
+
+export async function canManageEventDashboard(userId: string, role: string | null | undefined, eventId: string) {
+  return (await getEventAccess(userId, role, eventId)).manage;
 }
 
 export async function listManagedEvents(userId: string, role: string | null | undefined) {
@@ -86,9 +121,9 @@ export async function getEventDashboard(eventId: string) {
         take: 120,
       },
       tickets: {
-        include: { ticketType: { select: { name: true } } },
+        include: { ticketType: { select: { name: true } }, table: { select: { name: true } } },
         orderBy: { createdAt: "desc" },
-        take: 200,
+        take: 50,
       },
       scans: {
         include: {
@@ -102,7 +137,13 @@ export async function getEventDashboard(eventId: string) {
   });
   if (!event) return null;
 
-  const scannedCount = await prisma.ticket.count({ where: { eventId: event.id, status: "USED" } });
+  // Billets entrés au moins une fois : un billet de plusieurs jours reste « Valide » après sa première entrée.
+  const [scannedCount, ticketCount, guestCount, tableCount] = await Promise.all([
+    prisma.ticket.count({ where: { eventId: event.id, status: { in: ["VALID", "USED"] }, scans: { some: { result: "OK" } } } }),
+    prisma.ticket.count({ where: { eventId: event.id } }),
+    prisma.eventGuest.count({ where: { eventId: event.id } }),
+    prisma.eventTable.count({ where: { eventId: event.id } }),
+  ]);
   const paidOrders = event.orders.filter((order) => order.status === "PAID");
   const refundedOrders = event.orders.filter((order) => order.status === "REFUNDED");
   const paidItems = paidOrders.flatMap((order) =>
@@ -117,6 +158,9 @@ export async function getEventDashboard(eventId: string) {
   return {
     event,
     stats,
+    ticketCount,
+    guestCount,
+    tableCount,
     paidOrders,
     refundedOrders,
     pendingOrders: event.orders.filter((order) => order.status !== "PAID" && order.status !== "REFUNDED"),

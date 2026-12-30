@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 import { ScanGate } from "@/components/events/ScanGate";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { auth } from "@/lib/auth";
-import { canAccessScan, listScannableEvents, scanResultLabel } from "@/lib/ticket-scan";
-import { prisma } from "@/lib/prisma";
+import { eventAtTheDoor, eventNow } from "@/lib/event-schedule";
+import { canAccessScan, getLiveState, listScannableEvents } from "@/lib/ticket-scan";
 import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -25,29 +25,19 @@ export default async function ScanPage({ searchParams }: Props) {
 
   const { event: eventQuery } = await searchParams;
   const events = await listScannableEvents(session.user.id, session.user.role);
-  const initialEventId = events.some((event) => event.id === eventQuery) ? eventQuery : events[0]?.id;
-  const recent = initialEventId
-    ? await prisma.ticketScan.findMany({
-        where: { eventId: initialEventId },
-        include: { ticket: { select: { publicCode: true, holderName: true } } },
-        orderBy: { scannedAt: "desc" },
-        take: 8,
-      })
-    : [];
+  const asked = events.find((event) => event.id === eventQuery);
+  const initialEventId = (asked ?? eventAtTheDoor(events, eventNow()))?.id;
+  const live = initialEventId ? await getLiveState(initialEventId) : null;
 
   return (
-    <section className="mx-auto max-w-lg px-4 py-28 md:px-6">
-      <p className="eyebrow">Entrée</p>
-      <h1 className="mt-3 font-display text-4xl uppercase">Scan des billets</h1>
-      <p className="mt-4 text-sm text-paper-muted">
-        Choisissez l’événement, puis scannez. Le serveur décide : un QR copié ou déjà utilisé est refusé.
-      </p>
+    <section className="organizer-space mx-auto max-w-lg px-4 py-28 md:px-6">
+      <h1 className="font-display text-4xl">Accueil</h1>
 
-      {!events.length ? (
+      {!initialEventId || !live ? (
         <div className="mt-10">
           <EmptyState
             title="Aucun événement à contrôler"
-            description="Un administrateur doit vous ajouter comme staff sur un événement publié."
+            description="L’organisateur doit vous ajouter à son équipe, et l’événement doit être publié."
             action={
               <Link href="/compte" className="text-sm font-semibold text-ember-text">
                 Retour au compte
@@ -61,29 +51,11 @@ export default async function ScanPage({ searchParams }: Props) {
             events={events.map((event) => ({
               id: event.id,
               title: event.title,
-              startsAt: event.startsAt.toISOString(),
+              date: formatDate(event.startsAt, "d MMM yyyy"),
             }))}
             initialEventId={initialEventId}
+            initialLive={live}
           />
-          {recent.length ? (
-            <div className="mt-10">
-              <h2 className="font-display text-xl">Derniers scans</h2>
-              <ul className="mt-4 space-y-2 text-sm">
-                {recent.map((scan) => (
-                  <li key={scan.id} className="flex justify-between gap-3 border-b border-line py-2">
-                    <span>
-                      {scan.ticket.publicCode}
-                      <span className="mt-0.5 block text-xs text-paper-muted">{scan.ticket.holderName}</span>
-                    </span>
-                    <span className="text-right text-paper-muted">
-                      {scanResultLabel(scan.result)}
-                      <span className="mt-0.5 block text-xs">{formatDate(scan.scannedAt, "HH:mm:ss")}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
         </div>
       )}
     </section>

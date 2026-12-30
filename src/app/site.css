@@ -659,3 +659,136 @@ html[data-theme="light"] .auth-error {
   background: #f59e0b;
   color: #120c02;
 }
+
+/* ─── Espace organisateur : les champs et boutons des formulaires, aux couleurs du site ─── */
+.organizer-space .admin-card {
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--ink-2);
+  padding: 1.25rem;
+}
+
+.organizer-space label,
+.organizer-space .admin-field-title {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--paper-muted);
+}
+
+.organizer-space label.admin-btn {
+  display: inline-flex;
+}
+
+.organizer-space label.admin-check {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0;
+}
+
+.organizer-space input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
+.organizer-space textarea,
+.organizer-space select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.6rem 0.8rem;
+  font-size: 1rem;
+}
+
+.organizer-space input[type="date"],
+.organizer-space input[type="time"] {
+  color-scheme: dark;
+}
+
+html.light .organizer-space input[type="date"],
+html.light .organizer-space input[type="time"] {
+  color-scheme: light;
+}
+
+.organizer-space .admin-btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.organizer-space .admin-btn-primary {
+  background: var(--ember);
+  color: var(--on-ember);
+}
+
+.organizer-space .admin-btn-primary:hover {
+  background: var(--ember-hot);
+}
+
+.organizer-space .admin-btn-ghost {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--paper);
+}
+
+.organizer-space .admin-btn-ghost:hover {
+  border-color: var(--paper);
+}
+
+.organizer-space .admin-btn-danger {
+  border-color: var(--danger-text);
+  background: transparent;
+  color: var(--danger-text);
+}
+
+.organizer-space .admin-hint {
+  color: var(--paper-muted);
+}
+
+.organizer-space [class*="text-[#"] {
+  color: var(--paper-muted);
+}
+
+.organizer-space [class*="border-white"] {
+  border-color: var(--line);
+}
+
+:root {
+  --danger-text: #fca5a5;
+  --success-text: #86efac;
+}
+
+html.light {
+  --danger-text: #b91c1c;
+  --success-text: #166534;
+}
+
+.organizer-space .text-red-300,
+.text-danger {
+  color: var(--danger-text);
+}
+
+.text-success {
+  color: var(--success-text);
+}
+
+.organizer-nav {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.organizer-nav .chip {
+  flex: 0 0 auto;
+}

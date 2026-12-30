@@ -2,6 +2,11 @@ import { statusLabel } from "@/lib/utils";
 
 const COLORS: Record<string, string> = {
   DRAFT: "bg-white/10 text-[#aeb6c5]",
+  PENDING_REVIEW: "bg-amber-500/20 text-amber-200",
+  UNCONFIRMED: "bg-white/10 text-[#aeb6c5]",
+  APPROVED: "bg-emerald-500/20 text-emerald-200",
+  REJECTED: "bg-red-500/20 text-red-200",
+  SUSPENDED: "bg-red-500/20 text-red-200",
   SCHEDULED: "bg-amber-500/20 text-amber-200",
   PUBLISHED: "bg-emerald-500/20 text-emerald-200",
   ARCHIVED: "bg-slate-500/20 text-slate-300",

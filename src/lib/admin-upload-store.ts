@@ -28,6 +28,7 @@ const FOLDERS = new Set([
   "artists",
   "settings",
   "icons",
+  "events",
 ]);
 
 export type StoredUpload = {

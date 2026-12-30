@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Download } from "lucide-react";
+import { renameTicket } from "@/actions/event-guests";
+import { ActionForm } from "@/components/organizer/ActionForm";
 import { TicketQrCard } from "@/components/events/TicketQrCard";
 import { auth } from "@/lib/auth";
 import { eventPlace, ticketStatusLabel } from "@/lib/events";
 import { formatSessionsSummary, formatTicketValidity, sessionsForTicketType } from "@/lib/event-schedule";
+import { tableTitle } from "@/lib/guest-list";
 import { ticketQrDataUrl } from "@/lib/ticket-qr";
 import { getOwnedTicket } from "@/lib/tickets";
 
@@ -35,7 +38,7 @@ export default async function TicketDetailPage({ params }: Props) {
   const inactive = ticket.status !== "VALID";
 
   return (
-    <section className="mx-auto max-w-xl px-4 py-28 md:px-6">
+    <section className="organizer-space mx-auto max-w-xl px-4 py-28 md:px-6">
       <p className="eyebrow">
         {ticketStatusLabel(ticket.status)}
       </p>
@@ -66,6 +69,23 @@ export default async function TicketDetailPage({ params }: Props) {
           <TicketQrCard dataUrl={qr} code={ticket.publicCode} />
         </div>
       )}
+
+      {ticket.table ? (
+        <p className="mt-6 rounded-lg border border-line bg-ink-2 px-4 py-4 font-semibold">{tableTitle(ticket.table)}</p>
+      ) : null}
+      {!inactive && !ticket.scans.length ? (
+        <details className="mt-6">
+          <summary className="min-h-11 cursor-pointer content-center font-semibold text-ember-text">
+            Ce billet est pour quelqu’un d’autre ?
+          </summary>
+          <ActionForm action={renameTicket} fields={{ id: ticket.id }} submit="Enregistrer" className="mt-3 space-y-4">
+            <div>
+              <label htmlFor="holderName">Nom de la personne qui entrera avec ce billet</label>
+              <input id="holderName" name="holderName" required maxLength={120} defaultValue={ticket.holderName} />
+            </div>
+          </ActionForm>
+        </details>
+      ) : null}
 
       <div className="mt-6 flex flex-wrap gap-3">
         <a

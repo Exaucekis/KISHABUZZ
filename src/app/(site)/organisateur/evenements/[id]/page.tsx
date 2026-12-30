@@ -1,11 +1,14 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { OrganizerKpis } from "@/components/events/OrganizerKpis";
 import { RefundOrderForm } from "@/components/events/RefundOrderForm";
-import { auth } from "@/lib/auth";
-import { eventPlace, eventStatusLabel, formatMoney, orderStatusLabel, ticketStatusLabel } from "@/lib/events";
+import { OrganizerEventHeader } from "@/components/organizer/OrganizerEventHeader";
+import { REPORTS } from "@/lib/event-reports";
+import { formatEventClock } from "@/lib/event-schedule";
+import { formatMoney, orderStatusLabel, ticketStatusLabel } from "@/lib/events";
 import { formatFillPercent } from "@/lib/organizer-stats";
-import { canManageEventDashboard, getEventDashboard } from "@/lib/organizer";
+import { getEventDashboard } from "@/lib/organizer";
+import { requireOrganizerEvent } from "@/lib/organizer-page";
 import { scanResultLabel } from "@/lib/ticket-scan-core";
 import { formatDate } from "@/lib/utils";
 
@@ -15,37 +18,14 @@ type Props = { params: Promise<{ id: string }> };
 
 export default async function OrganizerEventPage({ params }: Props) {
   const { id } = await params;
-  const session = await auth();
-  if (!session?.user?.id) redirect(`/connexion?callbackUrl=/organisateur/evenements/${id}`);
-  if (!(await canManageEventDashboard(session.user.id, session.user.role, id))) {
-    redirect("/organisateur");
-  }
-
+  const { access } = await requireOrganizerEvent(id);
   const data = await getEventDashboard(id);
   if (!data) notFound();
-  const { event, stats, paidOrders, pendingOrders, refundedOrders } = data;
+  const { event, stats, ticketCount, paidOrders, pendingOrders, refundedOrders } = data;
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-28 md:px-6">
-      <p className="eyebrow">
-        {event.category?.name || "Événement"} · {eventStatusLabel(event.status)}
-      </p>
-      <h1 className="mt-3 font-display text-4xl uppercase">{event.title}</h1>
-      <p className="mt-4 text-paper-muted">
-        {formatDate(event.startsAt, "EEEE d MMMM yyyy · HH:mm")}
-        {eventPlace(event) ? ` · ${eventPlace(event)}` : ""}
-      </p>
-      <div className="mt-5 flex flex-wrap gap-3">
-        <Link href="/organisateur" className="rounded-md border border-line px-4 py-2 text-sm">
-          Tous les événements
-        </Link>
-        <Link
-          href={`/scan?event=${event.id}`}
-          className="rounded-md bg-ember px-4 py-2 text-sm font-bold text-on-ember"
-        >
-          Scanner l’entrée
-        </Link>
-      </div>
+    <section className="organizer-space mx-auto max-w-5xl px-4 py-28 md:px-6">
+      <OrganizerEventHeader event={event} current="ventes" owner={access.owner} />
 
       <div className="mt-8">
         <OrganizerKpis
@@ -65,6 +45,21 @@ export default async function OrganizerEventPage({ params }: Props) {
           {pendingOrders.length} commande{pendingOrders.length > 1 ? "s" : ""} encore en attente de paiement.
         </p>
       ) : null}
+
+      <h2 className="mt-12 font-display text-2xl">Rapports</h2>
+      <p className="mt-2 text-paper-muted">Des fichiers à ouvrir dans Excel. Les arrivées comptent invités et billets.</p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        {Object.entries(REPORTS).map(([kind, label]) => (
+          <a
+            key={kind}
+            href={`/api/organisateur/evenements/${event.id}/export?rapport=${kind}`}
+            className="admin-btn admin-btn-ghost"
+            download
+          >
+            {label}
+          </a>
+        ))}
+      </div>
 
       <h2 className="mt-12 font-display text-2xl">Tarifs</h2>
       <ul className="mt-4 space-y-4">
@@ -87,7 +82,13 @@ export default async function OrganizerEventPage({ params }: Props) {
         {!stats.types.length ? <li className="text-sm text-paper-muted">Aucun tarif.</li> : null}
       </ul>
 
-      <h2 className="mt-12 font-display text-2xl">Participants</h2>
+      <h2 className="mt-12 font-display text-2xl">Derniers billets</h2>
+      <p className="mt-2 text-paper-muted">
+        {ticketCount} billet{ticketCount > 1 ? "s" : ""} au total ·{" "}
+        <Link href={`/organisateur/evenements/${event.id}/invites?vue=acheteurs`} className="font-semibold text-ember-text">
+          voir et placer tous les porteurs
+        </Link>
+      </p>
       <div className="mt-4 overflow-x-auto border border-line">
         <table className="w-full min-w-[40rem] text-left text-sm">
           <thead className="bg-ink-2 text-sm font-semibold text-paper-muted">
@@ -188,7 +189,7 @@ export default async function OrganizerEventPage({ params }: Props) {
             </span>
             <span className="text-right text-paper-muted">
               {scanResultLabel(scan.result)}
-              <span className="mt-0.5 block text-xs">{formatDate(scan.scannedAt, "d MMM HH:mm:ss")}</span>
+              <span className="mt-0.5 block text-xs">{formatDate(scan.scannedAt, "d MMM")} · {formatEventClock(scan.scannedAt)}</span>
             </span>
           </li>
         ))}

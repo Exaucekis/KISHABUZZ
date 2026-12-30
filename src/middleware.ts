@@ -10,7 +10,8 @@ export default auth((request) => {
   const { pathname } = request.nextUrl;
   const role = typeof request.auth?.user?.role === "string" ? request.auth.user.role : null;
 
-  if (pathname.startsWith("/organisateur")) {
+  // La page de demande explique la démarche avant la connexion.
+  if (pathname.startsWith("/organisateur") && pathname !== "/organisateur/demande") {
     if (!request.auth?.user) {
       const loginUrl = new URL("/connexion", request.nextUrl.origin);
       loginUrl.searchParams.set("callbackUrl", pathname);
