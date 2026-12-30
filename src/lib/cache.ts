@@ -16,7 +16,6 @@ export function revalidatePublic() {
   revalidatePath("/arena-culture", "layout");
   revalidatePath("/a-propos");
   revalidatePath("/collaborations");
-  revalidatePath("/portfolio");
   revalidatePath("/contact");
 }
 

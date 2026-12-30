@@ -3,7 +3,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { searchAll } from "@/lib/data";
-import { formatDate, portfolioTypeLabel } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Recherche",
@@ -23,7 +23,6 @@ export default async function RecherchePage({ searchParams }: Props) {
     results.shows.length +
     results.guests.length +
     results.albums.length +
-    results.portfolio.length +
     results.partners.length +
     results.media.length +
     results.events.length;
@@ -36,7 +35,7 @@ export default async function RecherchePage({ searchParams }: Props) {
             as="h1"
             eyebrow="Explorer"
             title="Recherche"
-            description="Cherchez parmi les chroniques, publications, émissions, invités, albums et projets."
+            description="Cherchez parmi les chroniques, publications, émissions, invités et albums."
           />
           <form action="/recherche" className="mt-8 flex gap-2">
             <input
@@ -141,19 +140,6 @@ export default async function RecherchePage({ searchParams }: Props) {
                     href={`/arena-culture/albums/${album.slug}`}
                     title={album.title}
                     meta={album.guestName || undefined}
-                  />
-                ))}
-              </ResultBlock>
-            ) : null}
-
-            {results.portfolio.length ? (
-              <ResultBlock title="Portfolio">
-                {results.portfolio.map((p) => (
-                  <ResultLink
-                    key={p.id}
-                    href={`/portfolio/${p.slug}`}
-                    title={p.title}
-                    meta={portfolioTypeLabel(p.type)}
                   />
                 ))}
               </ResultBlock>

@@ -13,7 +13,7 @@ export const metadata = {
 const ASIDE_ITEMS = [
   {
     label: "Contenus & chroniques",
-    detail: "Accédez aux publications, portfolios et actualités culturelles.",
+    detail: "Accédez aux publications et actualités culturelles.",
   },
   {
     label: "Arena Culture",

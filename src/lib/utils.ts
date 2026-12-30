@@ -80,18 +80,6 @@ export function statusLabel(status: string) {
   return map[status] || status;
 }
 
-export function portfolioTypeLabel(type: string) {
-  const map: Record<string, string> = {
-    REPORTAGE: "Reportages",
-    INTERVIEW: "Interviews",
-    EVENT_COVERAGE: "Couvertures d'événements",
-    PRODUCTION: "Productions",
-    EMISSION: "Émissions",
-    MEDIA_ACTIVITY: "Activités médiatiques",
-  };
-  return map[type] || type;
-}
-
 export function galleryCategoryLabel(cat: string) {
   const map: Record<string, string> = {
     ACTIVITES: "Activités",
