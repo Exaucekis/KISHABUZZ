@@ -1,6 +1,6 @@
 # KISHA BUZZ
 
-Plateforme média professionnelle — chroniques, publications, portfolio et **Arena Culture**.
+Plateforme média professionnelle — chroniques, publications, événements et **Arena Culture**.
 
 ## Stack
 
@@ -77,7 +77,7 @@ Aucun invité / partenaire inventé côté métier : gérez depuis `/admin` :
 
 - Articles & chroniques
 - Arena Culture (émissions, invités, albums photos, vidéos)
-- Portfolio, partenaires, contact, paramètres
+- Partenaires, contact, paramètres
 
 WhatsApp n’apparaît que si `whatsappEnabled` est activé.
 

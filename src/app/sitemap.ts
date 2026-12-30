@@ -12,7 +12,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/a-propos",
     "/chroniques",
     "/publications",
-    "/portfolio",
     "/evenements",
     "/arena-culture",
     "/arena-culture/emissions",
@@ -33,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   try {
-    const [articles, shows, portfolio, albums, events] = await Promise.all([
+    const [articles, shows, albums, events] = await Promise.all([
       prisma.article.findMany({
         where: { status: "PUBLISHED" },
         select: { slug: true, contentType: true, updatedAt: true },
@@ -41,10 +40,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       prisma.arenaShow.findMany({
         where: { status: { in: ["PUBLISHED", "ARCHIVED"] } },
         select: { slug: true, status: true, updatedAt: true },
-      }),
-      prisma.portfolioItem.findMany({
-        where: { status: "PUBLISHED" },
-        select: { slug: true, updatedAt: true },
       }),
       prisma.photoAlbum.findMany({
         where: { visible: true },
@@ -69,12 +64,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: s.updatedAt,
         changeFrequency: "weekly" as const,
         priority: s.status === "PUBLISHED" ? 0.8 : 0.4,
-      })),
-      ...portfolio.map((p) => ({
-        url: `${base}/portfolio/${p.slug}`,
-        lastModified: p.updatedAt,
-        changeFrequency: "monthly" as const,
-        priority: 0.6,
       })),
       ...albums.map((a) => ({
         url: `${base}/arena-culture/albums/${a.slug}`,

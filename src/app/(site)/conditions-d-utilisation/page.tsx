@@ -23,7 +23,7 @@ export default async function ConditionsUtilisationPage() {
         </p>
         <h2>Objet du site</h2>
         <p>
-          Le site présente l&apos;identité, les contenus éditoriaux, le portfolio médiatique et
+          Le site présente l&apos;identité, les contenus éditoriaux, les événements et
           l&apos;univers Arena Culture de KISHA BUZZ.
         </p>
         <h2>Usage autorisé</h2>

@@ -50,7 +50,7 @@ assert.equal(parseEventEditTab(undefined, "DRAFT"), "fiche");
 
 assert.deepEqual(
   SITE_NAV.map((item) => item.href),
-  ["/", "/evenements", "/a-propos", "/chroniques", "/publications", "/portfolio", "/collaborations", "/contact"]
+  ["/", "/evenements", "/a-propos", "/chroniques", "/publications", "/collaborations", "/contact"]
 );
 assert.equal(
   SITE_NAV_DESKTOP.length,

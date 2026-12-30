@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   compress: true,
+  async redirects() {
+    // Le portfolio a été retiré : les anciens liens partagés mènent à l’accueil.
+    return ["/portfolio", "/portfolio/:path*"].map((source) => ({ source, destination: "/", permanent: false }));
+  },
   async headers() {
     return [
       {

@@ -30,7 +30,7 @@ const fallbackSettings = {
   socialTiktok: "",
   metaTitle: "KISHA BUZZ — Média, culture & contenus",
   metaDescription:
-    "Plateforme média professionnelle : chroniques, publications, portfolio médiatique et Arena Culture.",
+    "Plateforme média professionnelle : chroniques, publications, événements et Arena Culture.",
   heroImage: "",
   heroVideo: "",
   heroAlt: "",
@@ -102,7 +102,7 @@ async function loadHomePageData(userId?: string) {
         },
       }),
     ]);
-    const [featuredVideo, about, portfolio, partners, spotlightArtists, arenaHome] = await Promise.all([
+    const [featuredVideo, about, partners, spotlightArtists, arenaHome] = await Promise.all([
       prisma.mediaAsset.findFirst({
         where: { visible: true, kind: "VIDEO", category: "ARENA_CULTURE" },
         orderBy: [{ featured: "desc" }, { date: "desc" }, { createdAt: "desc" }],
@@ -111,12 +111,6 @@ async function loadHomePageData(userId?: string) {
       prisma.pageContent.findUnique({
         where: { key: "about.qui" },
         select: { title: true, body: true },
-      }),
-      prisma.portfolioItem.findMany({
-        where: { status: "PUBLISHED" },
-        select: { id: true, slug: true, title: true, type: true, description: true },
-        orderBy: [{ date: "desc" }, { createdAt: "desc" }],
-        take: 3,
       }),
       prisma.partner.findMany({
         where: { visible: true },
@@ -170,7 +164,6 @@ async function loadHomePageData(userId?: string) {
           ? { ...featuredVideo, artistName: "", slug: "" }
           : null,
       about,
-      portfolio,
       partners,
       artists: toSpotlightArtistCards(
         spotlightArtists.map((artist) => ({ ...artist, liked: likedArtistIds.has(artist.id) }))
@@ -191,7 +184,6 @@ async function loadHomePageData(userId?: string) {
       galleryAlbums: [],
       featuredVideo: null,
       about: null,
-      portfolio: [],
       partners: [],
       artists: [],
       arenaHome,
@@ -631,29 +623,10 @@ export async function getGallery(opts?: {
   });
 }
 
-export async function getPortfolio(opts?: { type?: string; take?: number }) {
-  return prisma.portfolioItem.findMany({
-    where: {
-      status: "PUBLISHED",
-      ...(opts?.type ? { type: opts.type } : {}),
-    },
-    include: { media: { where: { visible: true } } },
-    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
-    take: opts?.take,
-  });
-}
-
 export async function getCategories(type?: string) {
   return prisma.category.findMany({
     where: type ? { type } : undefined,
     orderBy: { name: "asc" },
-  });
-}
-
-export async function getPortfolioBySlug(slug: string) {
-  return prisma.portfolioItem.findFirst({
-    where: { slug, status: "PUBLISHED" },
-    include: { media: { where: { visible: true }, orderBy: { createdAt: "desc" } } },
   });
 }
 
@@ -876,14 +849,13 @@ export async function searchAll(q: string) {
       shows: [],
       guests: [],
       albums: [],
-      portfolio: [],
       partners: [],
       media: [],
       events: [],
     };
   }
 
-  const [articles, shows, guests, albums, portfolio, partners, media, events] = await Promise.all([
+  const [articles, shows, guests, albums, partners, media, events] = await Promise.all([
     prisma.article.findMany({
       where: {
         status: "PUBLISHED",
@@ -929,13 +901,6 @@ export async function searchAll(q: string) {
       orderBy: [{ order: "asc" }, { date: "desc" }],
       select: { id: true, slug: true, title: true, guestName: true },
     }),
-    prisma.portfolioItem.findMany({
-      where: {
-        status: "PUBLISHED",
-        OR: [{ title: textMatch(query) }, { description: textMatch(query) }],
-      },
-      take: 12,
-    }),
     prisma.partner.findMany({
       where: {
         visible: true,
@@ -969,7 +934,7 @@ export async function searchAll(q: string) {
     }),
   ]);
 
-  return { articles, shows, guests, albums, portfolio, partners, media, events };
+  return { articles, shows, guests, albums, partners, media, events };
 }
 
 export async function getArenaPhotoAlbums() {

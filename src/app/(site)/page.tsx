@@ -16,7 +16,7 @@ import { arenaSpotlightGuest } from "@/lib/arena-spotlight";
 import { coverFocusStyle } from "@/lib/cover-focus";
 import { pickHomeFeature } from "@/lib/home-feature";
 import { imageAlt } from "@/lib/image-alt";
-import { formatDate, portfolioTypeLabel } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import { auth } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -72,7 +72,6 @@ export default async function HomePage() {
     galleryAlbums,
     featuredVideo,
     about,
-    portfolio,
     partners,
     artists,
     arenaHome,
@@ -285,27 +284,6 @@ export default async function HomePage() {
           ) : null}
         </div>
       </section>
-
-      {portfolio.length ? (
-        <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-24">
-          <SectionHeading
-            title="Portfolio média"
-            description="Reportages, interviews, couvertures d'événements et productions."
-            link={{ href: "/portfolio", label: "Explorer" }}
-          />
-          <div className="mt-8 divide-y divide-line border-y border-line">
-            {portfolio.map((item) => (
-              <Link key={item.id} href={`/portfolio/${item.slug}`} className="group block py-7">
-                <p className="text-sm font-semibold text-ember-text">{portfolioTypeLabel(item.type)}</p>
-                <h3 className="mt-2 font-display text-2xl group-hover:text-ember-text md:text-3xl">{item.title}</h3>
-                {item.description ? (
-                  <p className="mt-2 line-clamp-2 max-w-3xl text-paper-muted">{item.description}</p>
-                ) : null}
-              </Link>
-            ))}
-          </div>
-        </section>
-      ) : null}
 
       <section className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:px-6 md:py-24 lg:grid-cols-2 lg:gap-16">
         <div>

@@ -2,7 +2,6 @@ import {
   CalendarDays,
   Home,
   User,
-  Briefcase,
   Handshake,
   Mail,
   Mic2,
@@ -16,7 +15,6 @@ export const SITE_NAV = [
   { href: "/", label: "Accueil", icon: Home },
   { href: "/evenements", label: "Événements", icon: CalendarDays },
   { href: "/a-propos", label: "À propos", icon: User },
-  { href: "/portfolio", label: "Portfolio", icon: Briefcase },
   { href: "/collaborations", label: "Partenaires", icon: Handshake },
   { href: "/contact", label: "Contact", icon: Mail },
 ] as const;
@@ -39,7 +37,7 @@ export const SITE_NEWS = { href: "/publications", label: "Articles", icon: Newsp
 export const SITE_NAV_HEADER = [
   SITE_ARENA,
   SITE_NEWS,
-  ...SITE_NAV.filter((item) => ["/evenements", "/portfolio", "/a-propos"].includes(item.href)),
+  ...SITE_NAV.filter((item) => ["/evenements", "/a-propos"].includes(item.href)),
 ];
 
 /** Menu mobile : l’en-tête complété par l’accueil, les partenaires et la recherche. */
@@ -49,12 +47,8 @@ export const SITE_NAV_MOBILE = [
   ...SITE_NAV.filter((item) => ["/collaborations", "/contact"].includes(item.href)),
 ];
 
-/** Menu KISHA BUZZ avec Arena après Portfolio — mobile et pied de page. */
-export const SITE_NAV_WITH_ARENA = [
-  ...SITE_NAV.slice(0, 6),
-  SITE_ARENA,
-  ...SITE_NAV.slice(6),
-] as const;
+/** Menu KISHA BUZZ suivi d’Arena — pied de page. */
+export const SITE_NAV_WITH_ARENA = [...SITE_NAV, SITE_ARENA] as const;
 
 /** Rubriques publiques Arena — identiques partout. */
 export const ARENA_NAV = [

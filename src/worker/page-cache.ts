@@ -18,7 +18,7 @@ const PUBLIC_PATHS = [
   /^\/(a-propos|collaborations|conditions-d-utilisation|contact|galerie|mentions-legales|politique-de-confidentialite)$/,
   /^\/(connexion|inscription|recherche)$/,
   /^\/(robots\.txt|sitemap\.xml)$/,
-  /^\/(chroniques|publications|portfolio|evenements)(\/[^/]+)?$/,
+  /^\/(chroniques|publications|evenements)(\/[^/]+)?$/,
   /^\/arena-culture(\/(affiches|calendrier))?$/,
   /^\/arena-culture\/(albums|archives|emissions|invites|photos|videos)(\/[^/]+)?$/,
 ];
